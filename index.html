@@ -17,7 +17,7 @@ header p{margin:0;font-size:14px;opacity:.92}
 .card h2{margin:0 0 10px;font-size:17px}
 .card h3{margin:18px 0 8px;font-size:15px}
 label.fl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:0 0 4px}
-select,input[type=date],input[type=text]{width:100%;padding:11px 12px;font-size:16px;border:1px solid #b9c6d2;border-radius:9px;background:#fff;color:var(--ink)}
+select,input[type=date],input[type=text],input[type=number]{width:100%;padding:11px 12px;font-size:16px;border:1px solid #b9c6d2;border-radius:9px;background:#fff;color:var(--ink)}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:560px){.row{grid-template-columns:1fr}}
 .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
@@ -57,13 +57,22 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px}
 footer a{color:var(--accent)}
 .muted{color:var(--muted);font-size:13px}
 .stickybar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0;margin-top:8px}
+.radio-row{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 12px}
+.radio-row label{display:flex;gap:6px;align-items:center;font-size:15px;cursor:pointer}
+.radio-row input[type=radio]{width:18px;height:18px;accent-color:var(--accent)}
+.medrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
+@media(max-width:560px){.medrow{grid-template-columns:1fr}}
+.rec{border:1px solid var(--line);border-left:5px solid var(--accent2);border-radius:10px;padding:12px 14px;margin-bottom:10px;background:#fff}
+.rec h4{margin:0 0 4px;font-size:15px}
+.rec p{margin:4px 0;font-size:14px}
+.rec .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:#e8f1f8;color:var(--accent);margin-right:6px}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
 <h1>Buscador de SEPs — Medicare Advantage</h1>
-<p>Responde las preguntas del cliente, marca lo que verifiques en MARx o Sunfire, y la herramienta te dice qué períodos de inscripción puedes usar, con sus códigos. Años de plan 2026 y 2027.</p>
+<p>Responde las preguntas del cliente, marca lo que verifiques en MARx o Sunfire, y la herramienta te dice qué períodos de inscripción puedes usar, con sus códigos. Años de plan 2026 y 2027. Abajo también está el análisis de necesidades para comparar su plan actual y recomendar con fundamento.</p>
 </header>
 
 <div class="card">
@@ -101,25 +110,177 @@ footer a{color:var(--accent)}
 
 <div id="results"></div>
 
+<div class="card" id="needs">
+<h2>3 · Análisis de necesidades y recomendaciones</h2>
+<p class="muted">Primero entiende qué usa el cliente y qué le duele de su plan actual. La recomendación sale de sus respuestas — no de la prima. Este módulo no promete beneficios de ningún plan: todo lo específico se verifica en Sunfire y en el Summary of Benefits antes de recomendar.</p>
+
+<h3>Perfil del cliente</h3>
+<div class="row">
+<div>
+<label class="fl" for="nCounty">Condado</label>
+<input type="text" id="nCounty" placeholder="p. ej. Miami-Dade, Broward, Hillsborough">
+</div>
+<div>
+<label class="fl" for="nPharmacy">Farmacia preferida</label>
+<input type="text" id="nPharmacy" placeholder="p. ej. CVS, Walgreens, Publix">
+</div>
+</div>
+<div style="margin-top:12px">
+<label class="fl" for="nDoctors">Médicos principales</label>
+<input type="text" id="nDoctors" placeholder="p. ej. Dra. García (primaria), cardiólogo, dentista">
+</div>
+<div style="margin-top:12px">
+<label class="fl">¿Viaja fuera de su área con frecuencia?</label>
+<label class="q"><input type="checkbox" id="nTravel"><span><span class="qt">Sí, viaja fuera de su condado o estado</span><span class="qh">Importa para la red: un HMO lo deja sin cobertura fuera de su área salvo emergencias.</span></span></label>
+</div>
+
+<div class="qgroup">Medicamentos</div>
+<div id="medList"></div>
+<div class="btnrow"><button class="btn ghost" id="btnAddMed" type="button">+ Agregar medicamento</button></div>
+<p class="hint">Anota cada medicamento con su dosis. El costo real sale del formulario y el tier en Sunfire — no de la prima del plan.</p>
+
+<div class="qgroup">Condiciones crónicas</div>
+<div id="condList">
+<label class="q"><input type="checkbox" data-cond="Diabetes"><span><span class="qt">Diabetes</span></span></label>
+<label class="q"><input type="checkbox" data-cond="Enfermedad cardíaca"><span><span class="qt">Enfermedad cardíaca</span></span></label>
+<label class="q"><input type="checkbox" data-cond="EPOC"><span><span class="qt">EPOC</span></span></label>
+<label class="q"><input type="checkbox" data-cond="Enfermedad renal / ESRD"><span><span class="qt">Enfermedad renal / ESRD</span></span></label>
+<label class="q"><input type="checkbox" data-cond="Otra"><span><span class="qt">Otra</span></span></label>
+</div>
+<div style="margin-top:8px">
+<label class="fl" for="nCondOther">Otra condición — especificar</label>
+<input type="text" id="nCondOther" placeholder="¿Cuál?">
+</div>
+
+<div class="qgroup">Medicaid y Extra Help</div>
+<div>
+<label class="fl">¿Tiene Medicaid?</label>
+<div class="radio-row">
+<label><input type="radio" name="nMedicaid" value="si"> Sí</label>
+<label><input type="radio" name="nMedicaid" value="no"> No</label>
+<label><input type="radio" name="nMedicaid" value="nose"> No sé</label>
+</div>
+</div>
+<div>
+<label class="fl">¿Tiene LIS / Extra Help?</label>
+<div class="radio-row">
+<label><input type="radio" name="nLis" value="si"> Sí</label>
+<label><input type="radio" name="nLis" value="no"> No</label>
+<label><input type="radio" name="nLis" value="nose"> No sé</label>
+</div>
+</div>
+<p class="hint">Si no lo sabes, verifícalo en MARx antes de recomendar: el estatus dual o LIS cambia todo el análisis.</p>
+
+<div class="qgroup">Beneficios que usa</div>
+<div id="benefitList">
+<label class="q"><input type="checkbox" data-benefit="Dental"><span><span class="qt">Dental</span><span class="qh">¿Usa su allowance o lo deja perder?</span></span></label>
+<label class="q"><input type="checkbox" data-benefit="Visión"><span><span class="qt">Visión</span><span class="qh">¿Lentes o examen cada año?</span></span></label>
+<label class="q"><input type="checkbox" data-benefit="Audición"><span><span class="qt">Audición</span><span class="qh">¿Audífonos o examen?</span></span></label>
+<label class="q"><input type="checkbox" data-benefit="OTC"><span><span class="qt">OTC</span><span class="qh">¿Usa el allowance cada mes?</span></span></label>
+<label class="q"><input type="checkbox" data-benefit="Transporte"><span><span class="qt">Transporte</span><span class="qh">¿Lo usa para citas médicas?</span></span></label>
+<label class="q"><input type="checkbox" data-benefit="Gimnasio / fitness"><span><span class="qt">Gimnasio / fitness</span><span class="qh">¿Va al gym del plan?</span></span></label>
+</div>
+
+<h3>Plan actual del cliente</h3>
+<div class="row">
+<div>
+<label class="fl" for="nCarrier">Aseguradora actual</label>
+<select id="nCarrier">
+<option value="">Seleccionar…</option>
+<option>Leon Medical Centers</option>
+<option>Doctors Health Care Plans</option>
+<option>Florida Blue / Blue Cross Blue Shield</option>
+<option>Humana</option>
+<option>UnitedHealthcare</option>
+<option>Aetna</option>
+<option>Wellcare / Centene</option>
+<option>Cigna</option>
+<option>Highmark</option>
+<option>Otra</option>
+</select>
+</div>
+<div>
+<label class="fl" for="nPlanType">Tipo de plan</label>
+<select id="nPlanType">
+<option value="">Seleccionar…</option>
+<option>HMO</option>
+<option>PPO</option>
+<option>HMO-POS</option>
+<option>Otro</option>
+</select>
+</div>
+</div>
+<div class="row" style="margin-top:12px">
+<div>
+<label class="fl" for="nPremium">Prima mensual ($)</label>
+<input type="number" id="nPremium" min="0" step="1" placeholder="0">
+</div>
+<div>
+<label class="fl" for="nMoop">Máximo de bolsillo / MOOP ($)</label>
+<input type="number" id="nMoop" min="0" step="1" placeholder="p. ej. 3400">
+</div>
+</div>
+<p class="hint">La prima y el MOOP se copian del Summary of Benefits o de Sunfire — no de memoria.</p>
+
+<div class="qgroup">¿Qué le molesta o qué le falta en su plan actual?</div>
+<div id="painList">
+<label class="q"><input type="checkbox" data-pain="Red de médicos"><span><span class="qt">Red de médicos</span><span class="qh">Su médico no está en la red o salió de ella.</span></span></label>
+<label class="q"><input type="checkbox" data-pain="Costo de medicamentos"><span><span class="qt">Costo de medicamentos</span><span class="qh">Paga mucho por sus medicinas.</span></span></label>
+<label class="q"><input type="checkbox" data-pain="Dental"><span><span class="qt">Dental</span><span class="qh">No cubre lo que necesita.</span></span></label>
+<label class="q"><input type="checkbox" data-pain="Visión"><span><span class="qt">Visión</span><span class="qh">No cubre sus lentes o exámenes.</span></span></label>
+<label class="q"><input type="checkbox" data-pain="OTC"><span><span class="qt">OTC</span><span class="qh">El allowance no le alcanza o no lo usa.</span></span></label>
+<label class="q"><input type="checkbox" data-pain="Transporte"><span><span class="qt">Transporte</span><span class="qh">No tiene o no le sirve para sus citas.</span></span></label>
+<label class="q"><input type="checkbox" data-pain="Autorizaciones previas"><span><span class="qt">Autorizaciones previas</span><span class="qh">Le niegan o tardan las autorizaciones.</span></span></label>
+<label class="q"><input type="checkbox" data-pain="Otro"><span><span class="qt">Otro</span></span></label>
+</div>
+<div style="margin-top:8px">
+<label class="fl" for="nPainOther">Otro dolor — especificar</label>
+<input type="text" id="nPainOther" placeholder="¿Qué más le molesta o le falta?">
+</div>
+
+<h3>Comparador — verificar antes de recomendar</h3>
+<p class="muted">Marca cada punto solo cuando lo hayas verificado en Sunfire y en el Summary of Benefits del plan que vas a recomendar. No recomiendes con puntos sin verificar.</p>
+<div id="compareList">
+<label class="q"><input type="checkbox" data-compare="Médicos en red"><span><span class="qt">Médicos en red</span><span class="qh">Confirmar cada médico en el directorio del plan destino.</span></span></label>
+<label class="q"><input type="checkbox" data-compare="Medicamentos en formulario + tier"><span><span class="qt">Medicamentos en formulario + tier</span><span class="qh">Cada medicamento, su tier y su copago.</span></span></label>
+<label class="q"><input type="checkbox" data-compare="Farmacia en red"><span><span class="qt">Farmacia en red</span><span class="qh">Su farmacia preferida acepta el plan.</span></span></label>
+<label class="q"><input type="checkbox" data-compare="Prima mensual"><span><span class="qt">Prima mensual</span><span class="qh">La prima real del plan en su condado.</span></span></label>
+<label class="q"><input type="checkbox" data-compare="MOOP (máximo de bolsillo)"><span><span class="qt">MOOP (máximo de bolsillo)</span><span class="qh">Lo máximo que pagaría en un año malo.</span></span></label>
+<label class="q"><input type="checkbox" data-compare="Copagos de lo que más usa"><span><span class="qt">Copagos de lo que más usa</span><span class="qh">Consultas, especialistas, hospital — lo que más visita.</span></span></label>
+<label class="q"><input type="checkbox" data-compare="Dental / visión / audición / OTC"><span><span class="qt">Dental / visión / audición / OTC</span><span class="qh">Montos exactos de cada allowance.</span></span></label>
+<label class="q"><input type="checkbox" data-compare="Transporte"><span><span class="qt">Transporte</span><span class="qh">Si el plan lo incluye y cómo se pide.</span></span></label>
+<label class="q"><input type="checkbox" data-compare="Estrellas del plan"><span><span class="qt">Estrellas del plan</span><span class="qh">Rating CMS del plan destino para ese año.</span></span></label>
+</div>
+<p class="hint" id="compareCount"></p>
+
+<h3>Recomendaciones</h3>
+<div id="needsRecs"></div>
+<div class="banner info">Regla siempre: verifica todo en Sunfire y en el Summary of Benefits antes de prometer nada, y no hables mal del plan actual del cliente. Si el plan actual le sirve, no lo cambies.</div>
+<div class="btnrow">
+<button class="btn" id="btnCopyNeeds" type="button">Copiar resumen</button>
+<button class="btn ghost" id="btnClearNeeds" type="button">Limpiar análisis</button>
+</div>
+</div>
+
 <div class="card">
-<h2>3 · Registro de cambios recientes (2025–2027)</h2>
+<h2>4 · Registro de cambios recientes (2025–2027)</h2>
 <p class="muted">Cambios de leyes y reglas de CMS que afectan los SEPs. Con fecha y fuente.</p>
 <div id="changelog"></div>
 </div>
 
 <div class="card">
-<h2>4 · Políticas por aseguradora</h2>
+<h2>5 · Políticas por aseguradora</h2>
 <p class="muted">Solo políticas verificadas con fuente. Si una aseguradora no está aquí, es porque no se encontró su política publicada — no se inventó ninguna.</p>
 <div id="carriers"></div>
 </div>
 
 <details class="card">
-<summary>5 · Todas las tablas de códigos</summary>
+<summary>6 · Todas las tablas de códigos</summary>
 <div id="codetables"></div>
 </details>
 
 <details class="card">
-<summary>6 · Sin verificar — no usar sin confirmar</summary>
+<summary>7 · Sin verificar — no usar sin confirmar</summary>
 <div id="unverified"></div>
 </details>
 
@@ -448,6 +609,139 @@ $("#btnClear").addEventListener("click", ()=>{
   document.querySelectorAll("input[data-qdate]").forEach(i=>i.value="");
   render();
 });
+/* ============ ANÁLISIS DE NECESIDADES ============ */
+/* Reglas: todo lo específico de cada plan se verifica en Sunfire y en el
+   Summary of Benefits. Aquí no hay primas, copagos ni allowances de ninguna
+   aseguradora — solo guía de análisis según las respuestas. */
+const needsBox = $("#needs");
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function nVal(id){ const el=document.getElementById(id); return el ? el.value.trim() : ""; }
+function radioVal(name){ const r=document.querySelector(`input[name="${name}"]:checked`); return r ? r.value : ""; }
+function radioLabel(name){ const v=radioVal(name); return v==="si"?"Sí":v==="no"?"No":v==="nose"?"No sé":"Sin respuesta"; }
+function checkedData(sel, attr){ return [...document.querySelectorAll(sel+":checked")].map(el=>el.dataset[attr]); }
+
+function medRow(){
+  const div = document.createElement("div");
+  div.className = "medrow";
+  div.innerHTML = `<input type="text" placeholder="Medicamento" data-med-name><input type="text" placeholder="Dosis (p. ej. 10 mg, 1 al día)" data-med-dose><button class="btn ghost" type="button" data-med-del>Quitar</button>`;
+  return div;
+}
+function medsList(){
+  return [...document.querySelectorAll("#medList .medrow")].map(r=>{
+    const n = r.querySelector("[data-med-name]").value.trim();
+    const d = r.querySelector("[data-med-dose]").value.trim();
+    return n ? (d ? `${n} (${d})` : n) : null;
+  }).filter(Boolean);
+}
+
+function computeNeedsRecs(){
+  const medicaid = radioVal("nMedicaid"), lis = radioVal("nLis");
+  const conds = checkedData("#condList input[type=checkbox]", "cond");
+  const otherCond = nVal("nCondOther");
+  const benefits = checkedData("#benefitList input[type=checkbox]", "benefit");
+  const pains = checkedData("#painList input[type=checkbox]", "pain");
+  const travel = $("#nTravel").checked;
+  const carrier = nVal("nCarrier") || $("#nCarrier").value;
+
+  const strong = [], support = [];
+  if(medicaid==="si" || lis==="si"){
+    strong.push({tag:"D-SNP", title:"Considerar un D-SNP", text:"El cliente tiene Medicaid y/o Extra Help. Verificar el estatus dual en MARx y buscar el D-SNP disponible en su condado en Sunfire — puede tener beneficios más ricos y costos más bajos. Confirmar que el plan esté alineado con su Medicaid."});
+  }
+  if(conds.length){
+    const list = conds.map(c=>c==="Otra"&&otherCond?`Otra (${esc(otherCond)})`:esc(c)).join(", ");
+    strong.push({tag:"C-SNP", title:"Considerar un C-SNP", text:`Tiene condición crónica: ${list}. Un C-SNP para su condición puede cubrir mejor su cuidado. Verificar la elegibilidad con el plan y que sus médicos estén en la red.`});
+  }
+  if(travel || pains.includes("Red de médicos")){
+    strong.push({tag:"PPO", title:"Considerar un PPO", text:"Viaja fuera de su área o su médico está fuera de la red. Un PPO le da más libertad de red que un HMO. Comparar prima y MOOP del PPO contra su plan actual — la red más amplia suele costar más."});
+  }
+  const used = benefits.filter(b=>["Dental","Visión","OTC"].includes(b));
+  if(used.length){
+    support.push({tag:"Beneficios", title:"Priorizar allowances en lo que sí usa", text:`Usa ${used.join(", ")}. Buscar el plan con el allowance más alto justo en eso — un allowance grande que no usa no vale nada. Verificar los montos exactos en el Summary of Benefits.`});
+  }
+  if(pains.includes("Costo de medicamentos")){
+    support.push({tag:"Medicamentos", title:"El dolor es el costo de las medicinas — mirar formulario, no prima", text:"Comparar cada medicamento en el formulario del plan destino: tier, copago y fase de cobertura (deducible, cobertura inicial, catastrófica). Una prima $0 no sirve si sus medicinas salen caras. Verificar en Sunfire con su lista exacta."});
+  }
+  if(!strong.length && carrier && !pains.length && !travel){
+    return [{tag:"Sin hueco", title:"No cambiar de plan", text:`No se detectó ningún hueco: su plan actual (${esc(carrier)}) cubre lo que usa y nada le molesta. Recomendación: dejarlo como está y revisar de nuevo en el próximo AEP. Dejar constancia de la revisión.`}];
+  }
+  if(!strong.length && !support.length && pains.length){
+    const plist = pains.map(p=>p==="Otro"&&nVal("nPainOther")?`Otro (${esc(nVal("nPainOther"))})`:esc(p)).join(", ");
+    return [{tag:"Hueco", title:"Revisar el punto que le duele", text:`Le molesta: ${plist}. Comparar su plan actual contra alternativas justo en eso, punto por punto, con el comparador de arriba. Si ningún plan mejora ese punto sin empeorar otro, no cambiar.`}];
+  }
+  if(!strong.length && !support.length){
+    return [{tag:"Pendiente", title:"Completa el perfil para ver recomendaciones", text:"Marca las condiciones, los beneficios que usa y qué le molesta de su plan actual. Las recomendaciones aparecen solas según las respuestas."}];
+  }
+  return [...strong, ...support];
+}
+
+function renderNeeds(){
+  const recs = computeNeedsRecs();
+  $("#needsRecs").innerHTML = recs.map(r=>`<div class="rec"><span class="tag">${r.tag}</span><h4>${r.title}</h4><p>${r.text}</p></div>`).join("");
+  const total = document.querySelectorAll("#compareList input[type=checkbox]").length;
+  const done = document.querySelectorAll("#compareList input[type=checkbox]:checked").length;
+  $("#compareCount").textContent = `${done} de ${total} puntos verificados en Sunfire y en el Summary of Benefits.`;
+}
+
+function needsSummary(){
+  const medicaid = radioLabel("nMedicaid"), lis = radioLabel("nLis");
+  const conds = checkedData("#condList input[type=checkbox]", "cond");
+  const otherCond = nVal("nCondOther");
+  const benefits = checkedData("#benefitList input[type=checkbox]", "benefit");
+  const pains = checkedData("#painList input[type=checkbox]", "pain");
+  const painOther = nVal("nPainOther");
+  const meds = medsList();
+  const carrier = $("#nCarrier").value, ptype = $("#nPlanType").value;
+  const total = document.querySelectorAll("#compareList input[type=checkbox]").length;
+  const done = document.querySelectorAll("#compareList input[type=checkbox]:checked").length;
+  const lines = [];
+  lines.push("ANÁLISIS DE NECESIDADES — Medicare Advantage");
+  lines.push(`Condado: ${nVal("nCounty")||"—"}`);
+  lines.push(`Médicos: ${nVal("nDoctors")||"—"}`);
+  lines.push(`Farmacia: ${nVal("nPharmacy")||"—"}`);
+  lines.push(`Viaja fuera del área: ${$("#nTravel").checked?"Sí":"No"}`);
+  lines.push(`Medicamentos: ${meds.length?meds.join("; "):"—"}`);
+  lines.push(`Condiciones crónicas: ${conds.length?conds.join(", "):"Ninguna marcada"}${conds.includes("Otra")&&otherCond?" — otra: "+otherCond:""}`);
+  lines.push(`Medicaid: ${medicaid} · LIS / Extra Help: ${lis}`);
+  lines.push(`Beneficios que usa: ${benefits.length?benefits.join(", "):"—"}`);
+  lines.push("");
+  lines.push("PLAN ACTUAL:");
+  lines.push(`Aseguradora: ${carrier||"—"} · Tipo: ${ptype||"—"} · Prima: $${nVal("nPremium")||"—"}/mes · MOOP: $${nVal("nMoop")||"—"}`);
+  lines.push(`Le molesta / le falta: ${pains.length?pains.join(", "):"Nada marcado"}${pains.includes("Otro")&&painOther?" — otro: "+painOther:""}`);
+  lines.push("");
+  lines.push(`COMPARADOR: ${done} de ${total} puntos verificados (Sunfire + Summary of Benefits).`);
+  lines.push("");
+  lines.push("RECOMENDACIONES:");
+  computeNeedsRecs().forEach(r=>lines.push(`• [${r.tag}] ${r.title} — ${r.text.replace(/<[^>]+>/g,"")}`));
+  lines.push("");
+  lines.push("Verificar todo en Sunfire y en el Summary of Benefits antes de prometer nada. No hablar mal del plan actual.");
+  return lines.join("\n");
+}
+
+needsBox.addEventListener("input", renderNeeds);
+needsBox.addEventListener("change", renderNeeds);
+$("#btnAddMed").addEventListener("click", ()=>{ $("#medList").appendChild(medRow()); });
+$("#medList").addEventListener("click", e=>{
+  const b = e.target.closest("[data-med-del]");
+  if(!b) return;
+  const rows = document.querySelectorAll("#medList .medrow");
+  if(rows.length > 1) b.closest(".medrow").remove();
+  else b.closest(".medrow").querySelectorAll("input").forEach(i=>i.value="");
+  renderNeeds();
+});
+$("#btnCopyNeeds").addEventListener("click", ()=>{
+  const bc = $("#btnCopyNeeds");
+  navigator.clipboard.writeText(needsSummary()).then(()=>{ bc.textContent="Copiado ✓"; setTimeout(()=>bc.textContent="Copiar resumen",2000); });
+});
+$("#btnClearNeeds").addEventListener("click", ()=>{
+  needsBox.querySelectorAll("input[type=text],input[type=number]").forEach(i=>i.value="");
+  needsBox.querySelectorAll("select").forEach(s=>s.selectedIndex=0);
+  needsBox.querySelectorAll("input[type=checkbox],input[type=radio]").forEach(c=>c.checked=false);
+  const ml = $("#medList"); ml.innerHTML=""; ml.appendChild(medRow());
+  renderNeeds();
+});
+$("#medList").appendChild(medRow());
+renderNeeds();
+
 renderRefs();
 render();
 </script>
