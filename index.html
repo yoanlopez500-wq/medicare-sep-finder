@@ -57,6 +57,18 @@ footer{font-size:12.5px;color:var(--muted);margin-top:20px}
 footer a{color:var(--accent)}
 .muted{color:var(--muted);font-size:13px}
 .stickybar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0;margin-top:8px}
+.tabbar{position:sticky;top:0;z-index:50;background:var(--bg);padding:8px 0 10px;display:flex;gap:8px}
+.tabbar button{flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 6px;font-size:14px;font-weight:700;color:var(--muted);cursor:pointer}
+.tabbar button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+details.qgroup-details{margin-bottom:4px}
+details.qgroup-details summary{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);margin:16px 0 8px;cursor:pointer;list-style:none}
+details.qgroup-details summary::-webkit-details-marker{display:none}
+details.carrier-details{margin-bottom:8px;border:1px solid var(--line);border-radius:10px;padding:0 12px 4px;background:#fff}
+details.carrier-details summary{cursor:pointer;font-weight:700;font-size:15px;padding:12px 0 8px}
+.q .qstats{font-size:12px;color:var(--muted);margin-top:2px}
+.q .qstats b{color:var(--accent2)}
+#qSearch{margin:0 0 12px}
+.rate-weak{color:var(--bad);font-weight:700}
 .radio-row{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 12px}
 .radio-row label{display:flex;gap:6px;align-items:center;font-size:15px;cursor:pointer}
 .radio-row input[type=radio]{width:18px;height:18px;accent-color:var(--accent)}
@@ -72,8 +84,15 @@ footer a{color:var(--accent)}
 <div class="wrap">
 <header>
 <h1>Buscador de SEPs — Medicare Advantage</h1>
-<p>Responde las preguntas del cliente, marca lo que verifiques en MARx o Sunfire, y la herramienta te dice qué períodos de inscripción puedes usar, con sus códigos. Años de plan 2026 y 2027. Abajo también está el análisis de necesidades para comparar su plan actual y recomendar con fundamento.</p>
+<p>Responde las preguntas del cliente, marca lo que verifiques en MARx o Sunfire, y la herramienta te dice qué períodos de inscripción puedes usar, con sus códigos. Años de plan 2026 y 2027. Usa las pestañas de arriba para pasar al análisis de necesidades o a las referencias (cambios, políticas por aseguradora y tasas de confirmación).</p>
 </header>
+
+<div class="tabbar">
+<button type="button" data-tab="sep" class="active">🔎 Buscar SEP</button>
+<button type="button" data-tab="needs">📋 Análisis de necesidades</button>
+<button type="button" data-tab="refs">📚 Referencias</button>
+</div>
+<div id="tab-sep">
 
 <div class="card">
 <h2>1 · Datos del caso</h2>
@@ -101,7 +120,15 @@ footer a{color:var(--accent)}
 <div class="card">
 <h2>2 · Preguntas — marca todo lo que aplique</h2>
 <p class="muted">Cada pregunta dice dónde verificarlo: en MARx, en Sunfire o preguntándole al cliente. Si una pregunta pide fecha, ponla: la ventana se calcula sola.</p>
+<h3 style="margin:14px 0 6px;font-size:15px">⭐ Lo más común — cubre más del 85% de los casos</h3>
+<p class="muted">Los 8 SEPs más usados en Mejora (mayo 2026, 2,107 envíos). Marca el que aplique: se marca la pregunta completa y su fecha, si la pide.</p>
+<div id="quickList"></div>
+<p class="hint">Volumen y confirmación: envíos de Mejora, mayo 2026 (2,107 envíos, 1,482 confirmados, 70.3% en total). Las tasas varían por aseguradora — ver la tabla en Referencias → Políticas por aseguradora.</p>
+<div class="btnrow"><button class="btn ghost" id="btnToggleAll" type="button">Ver todas las preguntas (39)</button></div>
+<div id="allQuestions" hidden>
+<input type="text" id="qSearch" placeholder="🔍 Buscar una pregunta… (p. ej. mudanza, Medicaid, desastre)">
 <div id="questions"></div>
+</div>
 <div class="btnrow">
 <button class="btn" id="btnResults" type="button">Ver períodos que aplican</button>
 <button class="btn ghost" id="btnClear" type="button">Limpiar todo</button>
@@ -109,7 +136,10 @@ footer a{color:var(--accent)}
 </div>
 
 <div id="results"></div>
+<div class="stickybar"><button class="btn" id="btnResultsSticky" type="button" style="width:100%">Ver períodos que aplican</button></div>
+</div>
 
+<div id="tab-needs" hidden>
 <div class="card" id="needs">
 <h2>3 · Análisis de necesidades y recomendaciones</h2>
 <p class="muted">Primero entiende qué usa el cliente y qué le duele de su plan actual. La recomendación sale de sus respuestas — no de la prima. Este módulo no promete beneficios de ningún plan: todo lo específico se verifica en Sunfire y en el Summary of Benefits antes de recomendar.</p>
@@ -261,7 +291,9 @@ footer a{color:var(--accent)}
 <button class="btn ghost" id="btnClearNeeds" type="button">Limpiar análisis</button>
 </div>
 </div>
+</div>
 
+<div id="tab-refs" hidden>
 <div class="card">
 <h2>4 · Registro de cambios recientes (2025–2027)</h2>
 <p class="muted">Cambios de leyes y reglas de CMS que afectan los SEPs. Con fecha y fuente.</p>
@@ -272,6 +304,10 @@ footer a{color:var(--accent)}
 <h2>5 · Políticas por aseguradora</h2>
 <p class="muted">Solo políticas verificadas con fuente. Si una aseguradora no está aquí, es porque no se encontró su política publicada — no se inventó ninguna.</p>
 <div id="carriers"></div>
+<h3>Tasas de confirmación por aseguradora — mayo 2026 (Mejora)</h3>
+<p class="muted">Envíos y confirmaciones en CMS, mayo 2026. Algunos envíos de fin de mes pueden seguir en proceso en CMS; la tasa real puede subir 1–3 puntos.</p>
+<div id="carrierRates"></div>
+<p class="hint">Revisar dos veces (tasa baja en mayo 2026): Devoted 5 estrellas 47.8% (67 envíos), Wellcare PAP 30.8% (13 envíos), Devoted NLS 41.7% (12 envíos) y Devoted MOV 46.2% (13 envíos). Devoted tuvo la tasa general más baja (55.5%) y Molina la más alta (84.6%).</p>
 </div>
 
 <details class="card">
@@ -283,10 +319,11 @@ footer a{color:var(--accent)}
 <summary>7 · Sin verificar — no usar sin confirmar</summary>
 <div id="unverified"></div>
 </details>
+</div>
 
 <footer>
 <p><strong>Aviso importante:</strong> esta herramienta es una guía para el agente, no sustituye las reglas de CMS ni la verificación en MARx, Sunfire o el PCUG vigente. Los códigos marcados como "código no encontrado" o "sin verificar" <strong>no deben usarse</strong> hasta confirmarlos en Sunfire o en la Tabla 3-8 del PCUG. Antes de enviar una inscripción, verifica el código en Sunfire. Los SEPs que requieren determinación de CMS se tramitan por 1-800-MEDICARE; el agente no los determina.</p>
-<p>Datos investigados y verificados el 8 de diciembre de 2026. Fuentes principales: CMS, "Medicare Advantage and Part D Enrollment and Disenrollment Guidance" año de contrato 2026 (actualizada 1 ago 2025) y 2027 (actualizada 25 ago 2026, corrección 21 sep 2026); memo CMS 27 abr 2021 (SEP Reason Codes); memo técnico CMS 22 jul 2021; regla final CY2025 (CMS-4205-F); regla final CY2027 (6 abr 2026); regla final PFS CY2027 (9 nov 2026).</p>
+<p>Datos investigados y verificados el 8 de diciembre de 2026. Fuentes principales: CMS, "Medicare Advantage and Part D Enrollment and Disenrollment Guidance" año de contrato 2026 (actualizada 1 ago 2025) y 2027 (actualizada 25 ago 2026, corrección 21 sep 2026); memo CMS 27 abr 2021 (SEP Reason Codes); memo técnico CMS 22 jul 2021; regla final CY2025 (CMS-4205-F); regla final CY2027 (6 abr 2026); regla final PFS CY2027 (9 nov 2026). Tasas de confirmación por aseguradora y por SEP: datos internos de Mejora Seguros, mayo 2026 (2,107 envíos, 1,482 confirmados).</p>
 <p><a href="https://www.cms.gov/files/document/cy-2026-cd-enrollment-and-disenrollment-guidance.pdf">Guía CMS CY2026 (PDF)</a> · <a href="https://www.cms.gov/files/document/cy-2027-c-d-enrollment-disenrollment-guidance.pdf">Guía CMS CY2027 (PDF)</a> · <a href="https://www.cms.gov/files/document/marxspecialelectionperiodsepreasoncode.pdf">Memo CMS SEP Reason Codes (PDF)</a></p>
 </footer>
 </div>
@@ -443,6 +480,34 @@ const UNVERIFIED = [
 "Las listas de desastre por aseguradora cambian cada mes; las rutas de portal citadas son de guías de terceros y de boletines; verificar la ruta vigente en el portal de cada aseguradora."
 ];
 
+/* ============ TASAS MEJORA — MAYO 2026 (publicadas con autorización; PDF SEP_CARRIER_CHART_MERGED) ============ */
+/* vol = envíos; volPct = % del total (2,107); conf = confirmados; confPct = % confirmado (redondeado).
+   Los códigos son los del PDF (códigos OEC/Mejora). q = pregunta del buscador que corresponde. */
+const MEJORA_TOP_SEPS = [
+{code:"MCD",label:"Medicaid (dual)",q:"q-dual",vol:612,volPct:29,conf:407,confPct:67},
+{code:"CSN",label:"Condición crónica / Special Needs",q:"q-csnp",vol:332,volPct:16,conf:252,confPct:76},
+{code:"NLS",label:"Extra Help nuevo (LIS)",q:"q-dual-change",vol:211,volPct:10,conf:153,confPct:73},
+{code:"DST",label:"Desastre / emergencia",q:"q-disaster",vol:193,volPct:9,conf:142,confPct:74},
+{code:"PAP",label:"Asistencia de farmacia / SPAP",q:"q-spap",vol:147,volPct:7,conf:110,confPct:75},
+{code:"ACC",label:"Inscripción por error (auto-inscripción)",q:"q-cms-action",vol:107,volPct:5,conf:75,confPct:70},
+{code:"MOV",label:"Mudanza",q:"q-move",vol:104,volPct:5,conf:74,confPct:71},
+{code:"IEP",label:"Nuevo en Medicare",q:"q-new",vol:96,volPct:5,conf:70,confPct:73}
+];
+const MEJORA_CARRIERS = [
+["United Healthcare (+ AARP, People's Health)",954,695,72.9],
+["Healthspring",266,207,77.8],
+["Devoted",238,132,55.5],
+["Aetna",190,131,68.9],
+["Wellcare",153,100,65.4],
+["Freedom",70,53,75.7],
+["Simply",68,45,66.2],
+["Wellpoint",49,36,73.5],
+["Zing",45,29,64.4],
+["Optimum",31,22,71.0],
+["Molina",26,22,84.6],
+["Anthem",17,10,58.8]
+];
+
 /* ============ LÓGICA ============ */
 const $ = s => document.querySelector(s);
 const byId = id => PERIODS.find(p => p.id === id);
@@ -468,27 +533,68 @@ const todayInput = $("#today");
 const now = new Date();
 todayInput.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
 
-/* ---- Preguntas ---- */
+/* ---- Preguntas (grupos plegables; "Requieren aprobación de CMS" nace plegado) ---- */
 const qWrap = $("#questions");
-let currentGroup = "";
+let currentGroup = "", currentDetails = null;
 QUESTIONS.forEach(q=>{
-  if(q.g !== currentGroup){ currentGroup = q.g; const h=document.createElement("div"); h.className="qgroup"; h.textContent=q.g; qWrap.appendChild(h); }
+  if(q.g !== currentGroup){
+    currentGroup = q.g;
+    currentDetails = document.createElement("details");
+    currentDetails.className = "qgroup-details";
+    currentDetails.open = q.g !== "Requieren aprobación de CMS";
+    const s = document.createElement("summary");
+    s.textContent = q.g;
+    currentDetails.appendChild(s);
+    qWrap.appendChild(currentDetails);
+  }
   const div = document.createElement("label");
   div.className="q"; div.id="wrap-"+q.id;
   let extra = "";
   if(q.spap) extra = `<div class="qh" data-spap-note></div>`;
   if(q.date) extra += `<div class="qdate" style="display:none"><label>${q.date}</label><input type="date" data-qdate="${q.id}"></div>`;
   div.innerHTML = `<input type="checkbox" data-q="${q.id}"><span><span class="qt">${q.t}</span><span class="qh">${q.h}</span>${extra}</span>`;
-  qWrap.appendChild(div);
+  currentDetails.appendChild(div);
 });
+function syncQuickSide(qid, checked){
+  const quick = document.querySelector(`input[type=checkbox][data-quick="${qid}"]`);
+  if(!quick) return;
+  quick.checked = checked;
+  const qw = document.getElementById("wrap-quick-"+qid);
+  if(qw){ qw.classList.toggle("on", checked); const d = qw.querySelector(".qdate-quick"); if(d) d.style.display = checked ? "block" : "none"; }
+}
+function syncQuestionSide(qid, checked){
+  const cb = document.querySelector(`input[type=checkbox][data-q="${qid}"]`);
+  if(!cb) return;
+  cb.checked = checked;
+  const wrap = document.getElementById("wrap-"+qid);
+  if(wrap){ wrap.classList.toggle("on", checked); const d = wrap.querySelector(".qdate"); if(d) d.style.display = checked ? "block" : "none"; }
+}
 qWrap.addEventListener("change", e=>{
   const cb = e.target.closest("input[type=checkbox][data-q]");
   if(cb){
     const wrap = document.getElementById("wrap-"+cb.dataset.q);
     wrap.classList.toggle("on", cb.checked);
     const d = wrap.querySelector(".qdate"); if(d) d.style.display = cb.checked ? "block" : "none";
+    syncQuickSide(cb.dataset.q, cb.checked);
     render();
   }
+  if(e.target.matches("input[data-qdate]")) render();
+});
+
+/* ---- Lo más común (Fase 1 + 3): los 8 SEPs con más volumen en Mejora, mayo 2026 ---- */
+const quickWrap = $("#quickList");
+MEJORA_TOP_SEPS.forEach(s=>{
+  const q = QUESTIONS.find(x=>x.id===s.q);
+  const div = document.createElement("label");
+  div.className = "q"; div.id = "wrap-quick-"+s.q;
+  const dateHtml = q && q.date
+    ? `<div class="qdate qdate-quick" style="display:none"><label>${q.date}</label><input type="date" data-qdate="${s.q}"></div>` : "";
+  div.innerHTML = `<input type="checkbox" data-quick="${s.q}"><span><span class="qt">${s.code} · ${s.label}</span><span class="qstats"><b>${s.volPct}%</b> del volumen · <b>${s.confPct}%</b> confirmado (mayo 2026)</span><span class="qh">${q ? q.h : ""}</span>${dateHtml}</span>`;
+  quickWrap.appendChild(div);
+});
+quickWrap.addEventListener("change", e=>{
+  const cb = e.target.closest("input[type=checkbox][data-quick]");
+  if(cb){ syncQuestionSide(cb.dataset.quick, cb.checked); syncQuickSide(cb.dataset.quick, cb.checked); render(); return; }
   if(e.target.matches("input[data-qdate]")) render();
 });
 function updateSpapNote(){
@@ -523,8 +629,9 @@ function matchedIds(){
   return [...ids];
 }
 function questionDate(qid){
-  const inp = document.querySelector(`input[data-qdate="${qid}"]`);
-  return inp ? parseDate(inp.value) : null;
+  const inps = [...document.querySelectorAll(`input[data-qdate="${qid}"]`)];
+  const filled = inps.find(i=>i.value);
+  return filled ? parseDate(filled.value) : (inps[0] ? parseDate(inps[0].value) : null);
 }
 function resultCard(p, year, today){
   const applies = p.applies.includes(year);
@@ -593,7 +700,10 @@ function render(){
 function renderRefs(){
   $("#changelog").innerHTML = `<table><tr><th>Año</th><th>Fecha</th><th>Cambio</th><th>Afecta a / Fuente</th></tr>` +
     CHANGELOG.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td></tr>`).join("") + `</table>`;
-  $("#carriers").innerHTML = CARRIERS.map(c=>`<h3>${c[0]}</h3><p class="muted">${c[1]}</p><p>${c[2]}</p>`).join("");
+  $("#carriers").innerHTML = CARRIERS.map(c=>`<details class="carrier-details"><summary>${c[0]}</summary><p class="muted">${c[1]}</p><p>${c[2]}</p></details>`).join("");
+  $("#carrierRates").innerHTML = `<table><tr><th>Aseguradora</th><th>Enviados</th><th>Confirmados</th><th>Tasa</th></tr>` +
+    MEJORA_CARRIERS.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td class="${c[3] < 65 ? "rate-weak" : ""}">${c[3].toFixed(1)}%</td></tr>`).join("") +
+    `<tr><td><strong>Total</strong></td><td><strong>2,107</strong></td><td><strong>1,482</strong></td><td><strong>70.3%</strong></td></tr></table>`;
   $("#codetables").innerHTML = CODE_TABLES.map(t=>`<h3>${t[0]}</h3><table><tr>${t[1].map(h=>`<th>${h}</th>`).join("")}</tr>${t[2].map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table><p class="muted">Los códigos 03–10 y 13–20 no existen en la lista vigente. El código 06 (5-STAR NO PART D) existía en el memo 2015 pero no aparece en el memo 2021 ni en la tabla Oracle 2025.</p>`).join("");
   $("#unverified").innerHTML = `<ul>${UNVERIFIED.map(u=>`<li>${u}</li>`).join("")}</ul>`;
 }
@@ -607,8 +717,41 @@ $("#btnClear").addEventListener("click", ()=>{
   document.querySelectorAll(".q").forEach(w=>w.classList.remove("on"));
   document.querySelectorAll(".qdate").forEach(d=>d.style.display="none");
   document.querySelectorAll("input[data-qdate]").forEach(i=>i.value="");
+  document.querySelectorAll("input[type=checkbox][data-quick]").forEach(c=>{ c.checked=false; });
+  document.querySelectorAll(".qdate-quick").forEach(d=>d.style.display="none");
   render();
 });
+/* ---- Pestañas, "Ver todas", buscador y botón fijo (Fases 1 y 2) ---- */
+function setTab(name){
+  ["sep","needs","refs"].forEach(n=>{
+    const el = document.getElementById("tab-"+n);
+    if(el) el.hidden = n !== name;
+  });
+  document.querySelectorAll(".tabbar button").forEach(b=>b.classList.toggle("active", b.dataset.tab === name));
+}
+document.querySelectorAll(".tabbar button").forEach(b=>b.addEventListener("click", ()=>setTab(b.dataset.tab)));
+const allQ = $("#allQuestions");
+const btnToggleAll = $("#btnToggleAll");
+btnToggleAll.addEventListener("click", ()=>{
+  const open = allQ.hidden;
+  allQ.hidden = !open;
+  btnToggleAll.textContent = open ? "Ocultar todas las preguntas" : "Ver todas las preguntas (39)";
+  if(open) allQ.scrollIntoView({behavior:"smooth"});
+});
+$("#qSearch").addEventListener("input", e=>{
+  const query = e.target.value.trim().toLowerCase();
+  if(query){ allQ.hidden = false; btnToggleAll.textContent = "Ocultar todas las preguntas"; }
+  document.querySelectorAll("#questions .q").forEach(el=>{
+    el.style.display = !query || el.textContent.toLowerCase().includes(query) ? "" : "none";
+  });
+  document.querySelectorAll("#questions details.qgroup-details").forEach(det=>{
+    const anyVisible = [...det.querySelectorAll(".q")].some(el=>el.style.display !== "none");
+    det.style.display = anyVisible ? "" : "none";
+    if(query && anyVisible) det.open = true;
+    if(!query) det.open = det.querySelector("summary").textContent !== "Requieren aprobación de CMS";
+  });
+});
+$("#btnResultsSticky").addEventListener("click", ()=>{ render(); document.getElementById("results").scrollIntoView({behavior:"smooth"}); });
 /* ============ ANÁLISIS DE NECESIDADES ============ */
 /* Reglas: todo lo específico de cada plan se verifica en Sunfire y en el
    Summary of Benefits. Aquí no hay primas, copagos ni allowances de ninguna
