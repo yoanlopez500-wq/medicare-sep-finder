@@ -33,6 +33,7 @@ select,input[type=date],input[type=text],input[type=number]{width:100%;padding:1
 .q .qdate{margin-top:8px}
 .q .qdate label{font-size:12px;font-weight:600;color:var(--muted)}
 .q .qdate input{margin-top:3px}
+.q .qwin{display:block;font-size:13px;font-weight:700;color:var(--accent);margin-top:6px}
 .result{border:1px solid var(--line);border-left:5px solid var(--accent2);border-radius:10px;padding:14px;margin-bottom:10px;background:#fff}
 .result.cms{border-left-color:#b26a00}
 .result.notfound{border-left-color:var(--bad)}
@@ -114,6 +115,45 @@ details.carrier-details summary{cursor:pointer;font-weight:700;font-size:15px;pa
 <div style="margin-top:12px">
 <label class="fl" for="today">Fecha de hoy (para calcular ventanas)</label>
 <input type="date" id="today">
+</div>
+<div class="qgroup">Plan actual según MARx — alimenta el cálculo de los SEPs</div>
+<div class="row">
+<div>
+<label class="fl" for="nMarxStart">Fecha de inicio de su último plan en MARx</label>
+<input type="date" id="nMarxStart">
+<p class="hint">La fecha efectiva de su plan actual o último plan. Con ella se calcula el período de prueba de 12 meses (SEP65 y Medigap).</p>
+</div>
+<div>
+<label class="fl">¿Es su primer plan Medicare Advantage?</label>
+<div class="radio-row">
+<label><input type="radio" name="nFirstMA" value="si"> Sí</label>
+<label><input type="radio" name="nFirstMA" value="no"> No</label>
+<label><input type="radio" name="nFirstMA" value="nose"> No sé</label>
+</div>
+</div>
+</div>
+<div class="row" style="margin-top:12px">
+<div>
+<label class="fl" for="nEntA">Fecha de derecho a Parte A (MARx)</label>
+<input type="date" id="nEntA">
+</div>
+<div>
+<label class="fl" for="nEntB">Fecha de derecho a Parte B (MARx)</label>
+<input type="date" id="nEntB">
+</div>
+</div>
+<p class="hint">Las fechas de derecho a A y B sirven para calcular automáticamente las ventanas del IEP y del ICEP. Si no las tienes a mano, déjalas en blanco y verifica en MARx.</p>
+<div style="margin-top:12px">
+<label class="fl">¿Está inscrito ahora mismo en un plan MA?</label>
+<div class="radio-row">
+<label><input type="radio" name="nMaNow" value="si"> Sí</label>
+<label><input type="radio" name="nMaNow" value="no"> No</label>
+<label><input type="radio" name="nMaNow" value="nose"> No sé</label>
+</div>
+</div>
+<div style="margin-top:12px">
+<label class="q"><input type="checkbox" id="nOepUsed"><span><span class="qt">Ya usó su único cambio de MA OEP este año</span><span class="qh">El MA OEP (1 ene – 31 mar) solo permite un cambio por año.</span></span></label>
+<label class="q"><input type="checkbox" id="nStarUsed"><span><span class="qt">Ya usó el SEP 5 estrellas este año de contrato</span><span class="qh">El SEP 5 estrellas solo permite una inscripción por año de contrato.</span></span></label>
 </div>
 <div id="todayBanner" style="margin-top:12px"></div>
 </div>
@@ -253,23 +293,6 @@ details.carrier-details summary{cursor:pointer;font-weight:700;font-size:15px;pa
 </div>
 <p class="hint">La prima y el MOOP se copian del Summary of Benefits o de Sunfire — no de memoria.</p>
 
-<div class="qgroup">Historial en MARx — fecha del último plan</div>
-<div class="row">
-<div>
-<label class="fl" for="nMarxStart">Fecha de inicio de su último plan en MARx</label>
-<input type="date" id="nMarxStart">
-</div>
-<div>
-<label class="fl">¿Es su primer plan Medicare Advantage?</label>
-<div class="radio-row">
-<label><input type="radio" name="nFirstMA" value="si"> Sí</label>
-<label><input type="radio" name="nFirstMA" value="no"> No</label>
-<label><input type="radio" name="nFirstMA" value="nose"> No sé</label>
-</div>
-</div>
-</div>
-<p class="hint">La fecha efectiva del plan actual o último plan según MARx. Sirve para revisar el período de prueba de 12 meses (SEP65 y Medigap): si es su primer plan Advantage y empezó hace menos de 12 meses, puede tener una elección más. Verificar siempre en MARx.</p>
-
 <div class="qgroup">¿Qué le molesta o qué le falta en su plan actual?</div>
 <div id="painList">
 <label class="q"><input type="checkbox" data-pain="Red de médicos"><span><span class="qt">Red de médicos</span><span class="qh">Su médico no está en la red o salió de ella.</span></span></label>
@@ -341,7 +364,7 @@ details.carrier-details summary{cursor:pointer;font-weight:700;font-size:15px;pa
 
 <footer>
 <p><strong>Aviso importante:</strong> esta herramienta es una guía para el agente, no sustituye las reglas de CMS ni la verificación en MARx, Sunfire o el PCUG vigente. Los códigos marcados como "código no encontrado" o "sin verificar" <strong>no deben usarse</strong> hasta confirmarlos en Sunfire o en la Tabla 3-8 del PCUG. Antes de enviar una inscripción, verifica el código en Sunfire. Los SEPs que requieren determinación de CMS se tramitan por 1-800-MEDICARE; el agente no los determina.</p>
-<p>Datos investigados y verificados el 8 de diciembre de 2026; preguntas de historial en MARx añadidas el 10 de diciembre de 2026. Fuentes principales: CMS, "Medicare Advantage and Part D Enrollment and Disenrollment Guidance" año de contrato 2026 (actualizada 1 ago 2025) y 2027 (actualizada 25 ago 2026, corrección 21 sep 2026); memo CMS 27 abr 2021 (SEP Reason Codes); memo técnico CMS 22 jul 2021; regla final CY2025 (CMS-4205-F); regla final CY2027 (6 abr 2026); regla final PFS CY2027 (9 nov 2026). Tasas de confirmación por aseguradora y por SEP: datos internos de Mejora Seguros, mayo 2026 (2,107 envíos, 1,482 confirmados).</p>
+<p>Datos investigados y verificados el 8 de diciembre de 2026; preguntas de historial en MARx y reestructuración del formulario SEP con cálculo automático de ventanas, 10 de diciembre de 2026. Fuentes principales: CMS, "Medicare Advantage and Part D Enrollment and Disenrollment Guidance" año de contrato 2026 (actualizada 1 ago 2025) y 2027 (actualizada 25 ago 2026, corrección 21 sep 2026); memo CMS 27 abr 2021 (SEP Reason Codes); memo técnico CMS 22 jul 2021; regla final CY2025 (CMS-4205-F); regla final CY2027 (6 abr 2026); regla final PFS CY2027 (9 nov 2026). Tasas de confirmación por aseguradora y por SEP: datos internos de Mejora Seguros, mayo 2026 (2,107 envíos, 1,482 confirmados).</p>
 <p><a href="https://www.cms.gov/files/document/cy-2026-cd-enrollment-and-disenrollment-guidance.pdf">Guía CMS CY2026 (PDF)</a> · <a href="https://www.cms.gov/files/document/cy-2027-c-d-enrollment-disenrollment-guidance.pdf">Guía CMS CY2027 (PDF)</a> · <a href="https://www.cms.gov/files/document/marxspecialelectionperiodsepreasoncode.pdf">Memo CMS SEP Reason Codes (PDF)</a></p>
 </footer>
 </div>
@@ -362,85 +385,84 @@ const PERIODS = [
 {id:"B2",cat:"sep",code:"S",reason:"32",oec:"RET",es:"SEP por determinación retroactiva del derecho a Medicare",en:"SEP for retroactive Medicare entitlement determination",applies:[2026,2027],window:"Empieza el mes en que recibe el aviso de la determinación retroactiva; termina 2 meses después de ese mes.",effective:"1.º del mes siguiente a la elección, nunca antes del mes del aviso.",verify:"Cliente: fecha del aviso de la SSA. MARx: fechas de derecho a A y B.",state:"",dateRule:{months:2,label:"Fecha del aviso de la SSA"}},
 {id:"B3",cat:"sep",code:"S",reason:"34",oec:"PRE",es:"SEP por inscribirse en Parte B durante el GEP",en:"SEP for Part B GEP enrollment",applies:[2026,2027],window:"Empieza al solicitar la Parte B; termina tras los primeros 2 meses de inscripción en Parte B.",effective:"1.º del mes siguiente a la solicitud por el plan.",verify:"Cliente: ¿se inscribió en Parte B en el GEP? ¿tiene Parte A sin prima? MARx: fechas de derecho.",state:"",note:"Ver también A6. Solo para quien NO tiene Parte A sin prima."},
 {id:"B4",cat:"sep",code:"S",reason:"29",oec:"12G",es:"SEP por período de prueba de Medigap (derecho de prueba)",en:"SEP for Medigap trial period",applies:[2026,2027],window:"Desde la fecha efectiva del primer plan MA, hasta 12 meses de inscripción. Una sola elección para salir del primer MA.",effective:"1.º del mes siguiente a la solicitud.",verify:"Cliente: ¿canceló Medigap al entrar al primer MA? ¿sigue dentro de los 12 meses? ¿tiene derecho a emisión garantizada? MARx: fecha efectiva del MA.",state:"Los derechos de emisión garantizada de Medigap varían por estado; verificar la norma del estado.",dateRule:{months:12,label:"Fecha efectiva de su primer plan MA"}},
-{id:"B5",cat:"sep",code:"S",reason:"31",oec:"IND / LT2 / LTC",es:"SEP por estar institucionalizado (LTC)",en:"SEP for institutionalized individuals",applies:[2026,2027],window:"Empieza al mudarse a o fuera de la institución, continúa mientras reside en ella, termina 2 meses después del mes en que se muda fuera.",effective:"1.º del mes siguiente a la solicitud; nunca antes del mes en que empieza la residencia.",verify:"Cliente: nombre de la institución, fecha de ingreso/salida. MARx: inscripción actual. No confundir con OEPI (código T).",state:""},
-{id:"B6",cat:"sep",code:"S",reason:"26",oec:"IIP",es:"SEP coordinado de Part D al usar OEPI para salir de un MA-PD",en:"SEP for using OEPI to disenroll from MA-PD",applies:[2026,2027],window:"Empieza el 1.º del mes en que solicita la baja del MA; termina 2 meses después del mes en que terminó la inscripción en el MA.",effective:"1.º del mes siguiente a la solicitud.",verify:"MARx: inscripción MA-PD y fecha de baja. Cliente: fecha de solicitud de baja.",state:""},
+{id:"B5",cat:"sep",code:"S",reason:"31",oec:"IND / LT2 / LTC",es:"SEP por estar institucionalizado (LTC)",en:"SEP for institutionalized individuals",applies:[2026,2027],window:"Empieza al mudarse a o fuera de la institución, continúa mientras reside en ella, termina 2 meses después del mes en que se muda fuera.",effective:"1.º del mes siguiente a la solicitud; nunca antes del mes en que empieza la residencia.",verify:"Cliente: nombre de la institución, fecha de ingreso/salida. MARx: inscripción actual. No confundir con OEPI (código T).",state:"",dateRule:{months:2,label:"Fecha en que salió de la institución",openIfEmpty:true}},
+{id:"B6",cat:"sep",code:"S",reason:"26",oec:"IIP",es:"SEP coordinado de Part D al usar OEPI para salir de un MA-PD",en:"SEP for using OEPI to disenroll from MA-PD",applies:[2026,2027],window:"Empieza el 1.º del mes en que solicita la baja del MA; termina 2 meses después del mes en que terminó la inscripción en el MA.",effective:"1.º del mes siguiente a la solicitud.",verify:"MARx: inscripción MA-PD y fecha de baja. Cliente: fecha de solicitud de baja.",state:"",dateRule:{months:2,label:"Fecha en que terminó su inscripción en el MA"}},
 {id:"B7",cat:"sep",code:"L",reason:"",oec:"MDE",es:"SEP mensual para duales y Extra Help (LIS) — solo PDP",en:"SEP for dual- or other LIS-eligible individuals",applies:[2026,2027],window:"Una vez por mes, todo el año. Solo para PDP standalone — NO permite inscribirse en MA-PD ni cambiar entre MA-PD.",effective:"1.º del mes siguiente.",verify:"MARx: estatus dual/LIS vigente y bandera de 'at-risk'. Sunfire: atestación MDE.",state:"Medicaid lo administra cada estado; el estatus dual y el nivel de LIS dependen del estado.",note:"NO es elegible quien fue identificado como beneficiario 'at-risk' o 'potential at-risk' (programa de manejo de medicamentos de Part D). En vigor desde el 1 ene 2025 (antes era trimestral y sí permitía MA)."},
-{id:"B8",cat:"sep",code:"U",reason:"",oec:"MCD / NLS",es:"SEP por cambio en el estatus dual o de LIS",en:"SEP for gain, loss, or change in dual- or LIS-eligible status",applies:[2026,2027],window:"Una sola elección, dentro de los 3 meses siguientes al cambio o a la notificación del cambio, lo que sea más tarde.",effective:"1.º del mes siguiente a la recepción.",verify:"MARx: cambio de estatus dual/LIS y fecha. Cliente: fecha del aviso del estado o de la SSA.",state:"La determinación de Medicaid y sus cambios los hace el estado.",dateRule:{months:3,label:"Fecha del cambio o del aviso (la más tarde)"}},
-{id:"B9",cat:"sep",code:"S",reason:"38",oec:"PAP",es:"SEP por SPAP (Programa Estatal de Asistencia Farmacéutica)",en:"SEP for SPAP members or loss of SPAP eligibility",applies:[2026,2027],window:"Una vez por año calendario estando en el SPAP. Tras perder la elegibilidad: 2 meses adicionales después del mes de la pérdida o de la notificación, lo que sea más tarde.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: ¿está en un SPAP? ¿cuándo lo perdió / le avisaron? Verificar que sea un SPAP calificado.",state:"SÍ — solo existe SPAP en los estados que lo tienen. Estados con SPAP activo en 2026: PA, NJ, NY, VT, WI, MA, MD, ME, RI, MO, MT, IN, DE (CT según algunas listas). Verificar cada año.",spap:true,dateRule:{months:2,label:"Fecha de pérdida del SPAP o del aviso"}},
+{id:"B8",cat:"sep",code:"U",reason:"",oec:"MCD / NLS",es:"SEP por cambio en el estatus dual o de LIS",en:"SEP for gain, loss, or change in dual- or LIS-eligible status",applies:[2026,2027],window:"Una sola elección, dentro de los 3 meses siguientes al cambio o a la notificación del cambio, lo que sea más tarde.",effective:"1.º del mes siguiente a la recepción.",verify:"MARx: cambio de estatus dual/LIS y fecha. Cliente: fecha del aviso del estado o de la SSA.",state:"La determinación de Medicaid y sus cambios los hace el estado.",dateRule:{months:3,later:true,label:"Fecha del cambio o del aviso (la más tarde)"}},
+{id:"B9",cat:"sep",code:"S",reason:"38",oec:"PAP",es:"SEP por SPAP (Programa Estatal de Asistencia Farmacéutica)",en:"SEP for SPAP members or loss of SPAP eligibility",applies:[2026,2027],window:"Una vez por año calendario estando en el SPAP. Tras perder la elegibilidad: 2 meses adicionales después del mes de la pérdida o de la notificación, lo que sea más tarde.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: ¿está en un SPAP? ¿cuándo lo perdió / le avisaron? Verificar que sea un SPAP calificado.",state:"SÍ — solo existe SPAP en los estados que lo tienen. Estados con SPAP activo en 2026: PA, NJ, NY, VT, WI, MA, MD, ME, RI, MO, MT, IN, DE (CT según algunas listas). Verificar cada año.",spap:true,dateRule:{months:2,later:true,label:"Fecha de pérdida del SPAP o del aviso"}},
 {id:"B10",cat:"sep",code:"S",reason:"12 / 11",oec:"EOC / MYT",es:"SEP por terminación o no renovación del plan o contrato",en:"SEP for plan or contract termination or non-renewal",applies:[2026,2027],window:"No renovación (efectiva 1 ene): 8 dic – último día de febrero. Terminación por el plan o mutuo consentimiento: desde 2 meses antes hasta 1 mes después del mes de terminación. Terminación por CMS: desde 1 mes antes hasta 2 meses después de la fecha efectiva.",effective:"Según el caso (ver guía §30.6.10). En no renovación: solicitudes de dic → 1 ene; enero → 1 feb; febrero → 1 mar.",verify:"Cliente: carta/aviso de no renovación o terminación (fecha efectiva). MARx: plan actual y fecha de baja. Sunfire: atestación EOC o MYT.",state:"",dateRule:{months:1,label:"Fecha efectiva de la terminación"}},
-{id:"B11",cat:"sep",code:"S",reason:"28",oec:"",es:"SEP por cost plan que no renueva en su área",en:"SEP for non-renewing cost contract",applies:[2026,2027],window:"8 de diciembre del año del contrato – último día de febrero del año siguiente.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: aviso de no renovación del cost plan. MARx: inscripción actual.",state:""},
+{id:"B11",cat:"sep",code:"S",reason:"28",oec:"",es:"SEP por cost plan que no renueva en su área",en:"SEP for non-renewing cost contract",applies:[2026,2027],window:"8 de diciembre del año del contrato – último día de febrero del año siguiente.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: aviso de no renovación del cost plan. MARx: inscripción actual.",state:"",fixed:"cost"},
 {id:"B12",cat:"sep",code:"S",reason:"27",oec:"PAC",es:"SEP por PACE",en:"SEP for PACE",applies:[2026,2027],window:"De PACE a MA/Part D: desde la fecha efectiva de la baja de PACE, 2 meses después. De MA/Part D a PACE: igual, desde la baja del plan.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: fecha efectiva de baja de PACE o del plan. La organización PACE debe confirmar elegibilidad.",state:"SÍ — PACE solo existe donde hay organizaciones PACE autorizadas por el estado.",dateRule:{months:2,label:"Fecha efectiva de la baja"}},
 {id:"B13",cat:"sep",code:"S",reason:"35",oec:"SNP",es:"SEP por perder el estatus de necesidades especiales (salir de un SNP)",en:"SEP for loss of special needs status",applies:[2026,2027],window:"Empieza el mes en que cambia el estatus; termina 3 meses después de la fecha efectiva de la baja involuntaria del SNP.",effective:"1.º del mes siguiente a la recepción.",verify:"MARx: baja involuntaria del SNP y fecha efectiva. Cliente: aviso del plan. Verificar la política de 'deeming' del plan (1 a 6 meses).",state:"",dateRule:{months:3,label:"Fecha efectiva de la baja del SNP"}},
-{id:"B14",cat:"sep",code:"S",reason:"30",oec:"CSN",es:"SEP por C-SNP (condición crónica)",en:"SEP for C-SNP eligibility or ineligibility",applies:[2026,2027],window:"Para inscribirse en un C-SNP: mientras tenga la condición calificante. Si le notifican que no califica: desde el mes de la notificación, 2 meses después.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: diagnóstico/condición crónica y verificación del proveedor. Plan: confirmación de elegibilidad para el C-SNP.",state:""},
+{id:"B14",cat:"sep",code:"S",reason:"30",oec:"CSN",es:"SEP por C-SNP (condición crónica)",en:"SEP for C-SNP eligibility or ineligibility",applies:[2026,2027],window:"Para inscribirse en un C-SNP: mientras tenga la condición calificante. Si le notifican que no califica: desde el mes de la notificación, 2 meses después.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: diagnóstico/condición crónica y verificación del proveedor. Plan: confirmación de elegibilidad para el C-SNP.",state:"",dateRule:{months:2,label:"Fecha del aviso de que no califica"}},
 {id:"B15",cat:"sep",code:"S",reason:"36",oec:"OSD",es:"SEP por salir de un cost plan con Part D opcional",en:"SEP for disenrolling from a cost plan with optional Part D",applies:[2026,2027],window:"Discrepancia de fuentes: la guía CMS mide 2 meses desde el mes de solicitud de baja; el reglamento 42 CFR 423.38(c)(19)(ii) mide desde el mes en que terminó la inscripción. Registrar ambas fechas y pedir aclaración al plan o a CMS.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: fecha de solicitud de baja Y fecha efectiva de fin del cost plan. MARx: inscripción actual.",state:"",warn:"Discrepancia guía vs reglamento — no confiar en el plazo más largo sin aclaración."},
 {id:"B16",cat:"sep",code:"W",reason:"",oec:"LEC",es:"SEP por cobertura de empleador o sindicato (EGHP)",en:"SEP for employer sponsored coverage",applies:[2026,2027],window:"Empieza cuando el EGHP permite cambios (open season). Termina 2 meses después del mes en que termina la cobertura del empleador/sindicato (incluido COBRA).",effective:"Puede pedir efectiva hasta 3 meses después del mes de la elección; nunca antes del 1.º del mes siguiente a la elección.",verify:"Cliente: fecha en que termina la cobertura del empleador (carta del empleador), tipo (activo, jubilado, COBRA). MARx: inscripción actual.",state:"",dateRule:{months:2,label:"Fecha en que termina la cobertura del empleador"}},
-{id:"B17",cat:"sep",code:"S",reason:"22",oec:"LCC",es:"SEP por pérdida involuntaria de cobertura acreditable de medicamentos",en:"SEP for involuntary loss of creditable prescription drug coverage",applies:[2026,2027],window:"Empieza al notificarle la pérdida; termina 2 meses después de que ocurra la pérdida o de que reciba el aviso, lo que sea más tarde.",effective:"PDP: 1.º del mes siguiente a la solicitud o hasta 2 meses después del fin del SEP. MA-PD coordinado: hasta 3 meses prospectiva.",verify:"Cliente: carta/aviso de pérdida (¿era acreditable? ¿involuntaria? ¿cuándo la recibió?). No es involuntaria si fue por no pagar la prima.",state:"",dateRule:{months:2,label:"Fecha de la pérdida o del aviso (la más tarde)"}},
+{id:"B17",cat:"sep",code:"S",reason:"22",oec:"LCC",es:"SEP por pérdida involuntaria de cobertura acreditable de medicamentos",en:"SEP for involuntary loss of creditable prescription drug coverage",applies:[2026,2027],window:"Empieza al notificarle la pérdida; termina 2 meses después de que ocurra la pérdida o de que reciba el aviso, lo que sea más tarde.",effective:"PDP: 1.º del mes siguiente a la solicitud o hasta 2 meses después del fin del SEP. MA-PD coordinado: hasta 3 meses prospectiva.",verify:"Cliente: carta/aviso de pérdida (¿era acreditable? ¿involuntaria? ¿cuándo la recibió?). No es involuntaria si fue por no pagar la prima.",state:"",dateRule:{months:2,later:true,label:"Fecha de la pérdida o del aviso (la más tarde)"}},
 {id:"B18",cat:"sep",code:"S",reason:"90",oec:"CRE",es:"SEP por no haber sido informado adecuadamente de la pérdida de cobertura acreditable",en:"SEP for not being adequately informed of loss of creditable coverage",applies:[2026,2027],window:"Empieza el mes en que CMS determina que es elegible; termina 2 meses después del mes de la determinación.",effective:"1.º del mes siguiente a la recepción.",verify:"Remitir a 1-800-MEDICARE. El agente NO determina este SEP. Guardar la determinación de CMS y el número de caso.",state:"",cms:true,note:"CAMBIO 2027: desde el 1 ene 2027 la aprobación de CMS debe obtenerse a través de un mecanismo operado por CMS (p. ej., 1-800-MEDICARE)."},
 {id:"B19",cat:"sep",code:"S",reason:"24",oec:"",es:"SEP por salir de Part D para tomar otra cobertura acreditable",en:"SEP for disenrolling from Part D to enroll in other creditable coverage",applies:[2026,2027],window:"Empieza con la baja del plan Part D; termina el 1.º del mes siguiente al mes en que el plan recibe la solicitud de baja.",effective:"La baja es efectiva el 1.º del mes siguiente a la recepción de la solicitud.",verify:"Cliente: ¿qué otra cobertura acreditable tiene (VA, TRICARE, empleador)? MARx: inscripción Part D actual.",state:""},
 {id:"B20",cat:"sep",code:"V",reason:"",oec:"MOV / RUS / INC",es:"SEP por cambio permanente de residencia (mudanza)",en:"SEP for permanent change in residence",applies:[2026,2027],window:"Empieza en la fecha de la mudanza (o el mes anterior si avisó con anticipación); termina 2 meses después del mes en que empieza, o 2 meses después del mes de la mudanza, lo que sea más tarde.",effective:"Puede elegir efectiva hasta 3 meses después del mes en que el plan recibe la solicitud; nunca antes de la fecha de la mudanza ni de la recepción.",verify:"Cliente: dirección permanente nueva exacta (el plan debe verificar residencia en el área), fecha de la mudanza, ¿avisó con anticipación? MARx: plan actual y área de servicio.",state:"Los planes disponibles dependen del estado/condado nuevo; el SEP en sí es federal.",dateRule:{months:2,label:"Fecha de la mudanza"},note:"Política Wellcare verificada: la mudanza debe ser fuera del área de servicio actual; mudarse dentro del mismo condado o ZIP no califica."},
 {id:"B21",cat:"sep",code:"Y",reason:"Y2",oec:"OTH",es:"SEP por error de un empleado federal",en:"SEP for error by a federal employee",applies:[2026,2027],window:"Empieza el mes en que CMS aprueba el SEP; termina 2 meses después del mes de la aprobación.",effective:"1.º del mes siguiente a la recepción.",verify:"Remitir a 1-800-MEDICARE. El agente NO determina este SEP. Guardar la aprobación de CMS.",state:"",cms:true},
 {id:"B22",cat:"sep",code:"R",reason:"",oec:"5ST",es:"SEP por plan de 5 estrellas",en:"SEP for 5-star plan",applies:[2026,2027],window:"Empieza el 8 de diciembre anterior al año del contrato y termina el 30 de noviembre del año del contrato. Solo una inscripción por año de contrato con este SEP.",effective:"1.º del mes siguiente a la recepción.",verify:"Verificar en Medicare Plan Finder que el plan destino tenga 5 estrellas para ese año de contrato y esté disponible en el condado del cliente. Cliente: ¿ya usó el SEP 5 estrellas este año?",state:"La disponibilidad de planes 5 estrellas varía por condado/estado.",fixed:"5star",note:"Dato 2027: 15 contratos MA-PD con 5 estrellas (de 508) y ningún PDP standalone con 5 estrellas (CMS, Star Ratings 8 oct 2026)."},
-{id:"B23",cat:"sep",code:"S",reason:"",oec:"",es:"SEP coordinado de Part D tras usar el SEP 5 estrellas para un plan sin Part D",en:"SEP for using 5-star SEP to enroll in a plan without Part D",applies:[2026,2027],window:"Empieza el mes en que usa el SEP 5 estrellas; termina 2 meses después de ese mes.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: ¿usó el SEP 5 estrellas este mes? ¿el plan destino es PFFS sin Part D o cost plan (no MA coordinado)?",state:"",notfound:true,warn:"Código MARx no encontrado: el memo CMS 2015 listaba 06, pero no aparece en el memo 2021 ni en la tabla Oracle 2025. Verificar en PCUG Tabla 3-8 o Sunfire; no inventar el código."},
+{id:"B23",cat:"sep",code:"S",reason:"",oec:"",es:"SEP coordinado de Part D tras usar el SEP 5 estrellas para un plan sin Part D",en:"SEP for using 5-star SEP to enroll in a plan without Part D",applies:[2026,2027],window:"Empieza el mes en que usa el SEP 5 estrellas; termina 2 meses después de ese mes.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: ¿usó el SEP 5 estrellas este mes? ¿el plan destino es PFFS sin Part D o cost plan (no MA coordinado)?",state:"",dateRule:{months:2,label:"Mes en que usó el SEP 5 estrellas"},notfound:true,warn:"Código MARx no encontrado: el memo CMS 2015 listaba 06, pero no aparece en el memo 2021 ni en la tabla Oracle 2025. Verificar en PCUG Tabla 3-8 o Sunfire; no inventar el código."},
 {id:"B24",cat:"sep",code:"S",reason:"21",oec:"ACC",es:"SEP por materiales en formato accesible",en:"SEP for accessible format materials",applies:[2026,2027],window:"Empieza al final del período de elección durante el cual quería hacer la elección; continúa al menos por el tiempo que tome entregarle la información en formato accesible.",effective:"1.º del mes siguiente a la recepción.",verify:"El plan puede determinar la elegibilidad con documentación (registros del tiempo que tomó entregar la versión accesible). El beneficiario también puede llamar a 1-800-MEDICARE.",state:""},
 {id:"B25",cat:"sep",code:"S",reason:"01",oec:"DST",es:"SEP por desastre o emergencia declarado",en:"SEP for government-declared disaster or emergency",applies:[2026,2027],window:"Empieza en la fecha de la declaración, del inicio del incidente o la indicada en la declaración, lo que sea antes. Termina 2 meses completos después de la fecha de fin indicada, del anuncio del fin, o hasta 14 meses como máximo si no hay fecha de fin.",effective:"1.º del mes siguiente a la recepción.",verify:"Verificar la declaración en fema.gov/disasters (condados elegibles) y las fechas del incidente. Cliente: ¿residía en el condado afectado? ¿qué otro período tenía y perdió por el desastre?",state:"SÍ — por condado y estado. Cada declaración FEMA cubre condados específicos; verificar la lista vigente de la aseguradora.",note:"Requisitos: (a) residir en el área afectada (o depender de alguien que sí), (b) era elegible para OTRO período en ese momento, (c) no pudo elegir por el desastre. El código 02 (COVID-19) está DESACTIVADO — no usar. Política UHC: pedir prueba de residencia; en papel escribir 'FEMA'."},
 {id:"B26",cat:"sep",code:"S",reason:"39",oec:"REC",es:"SEP por plan en administración judicial (receivership)",en:"SEP for plan placed in receivership",applies:[2026,2027],window:"Empieza el mes en que la administración judicial es efectiva; continúa hasta que deje de estar en vigor o hasta que el afiliado haga una elección.",effective:"1.º del mes siguiente a la recepción.",verify:"El plan debe notificar a sus afiliados (cuando CMS lo indique) de su elegibilidad y cómo usarlo. Verificar el aviso.",state:"La administración judicial la declara la autoridad reguladora del estado/territorio."},
 {id:"B27",cat:"sep",code:"S",reason:"40",oec:"LPI",es:"SEP por plan de bajo rendimiento consistente",en:"SEP for consistent poor performer plan",applies:[2026,2027],window:"Existe mientras está inscrito en el plan de bajo rendimiento; termina cuando hace una elección a un plan nuevo. Una sola elección.",effective:"1.º del mes siguiente a la recepción.",verify:"Verificar en Medicare Plan Finder / CMS que el plan tenga la designación de bajo rendimiento consistente para ese año (menos de 3 estrellas los últimos 3 años).",state:""},
 {id:"B28",cat:"sep",code:"S",reason:"92",oec:"VIO",es:"SEP por violación del contrato",en:"SEP for contract violations",applies:[2026,2027],window:"Empieza cuando CMS determina que ocurrió una violación. Si no elige de inmediato, tiene 90 días calendario para hacer una elección.",effective:"1.º del mes siguiente al mes en que el nuevo patrocinador recibe la solicitud; también puede elegir efectiva en cualquiera de los 3 meses siguientes.",verify:"Remitir a 1-800-MEDICARE. El agente NO determina este SEP. Guardar la determinación de CMS.",state:"",cms:true,note:"CAMBIO 2027: desde el 1 ene 2027 la aprobación de CMS debe obtenerse a través de un mecanismo operado por CMS."},
 {id:"B29",cat:"sep",code:"S",reason:"23",oec:"SAN",es:"SEP por sanción de CMS al plan",en:"SEP for CMS sanction",applies:[2026,2027],window:"Empieza con la imposición de la sanción; termina cuando termina la sanción o cuando la persona hace una elección.",effective:"1.º del mes siguiente a la recepción.",verify:"Seguir las instrucciones del aviso autorizado por CMS. Remitir a 1-800-MEDICARE.",state:"",cms:true,note:"CAMBIO 2027: desde el 1 ene 2027 la elección requiere aprobación de CMS a través de un mecanismo operado por CMS o según el aviso."},
-{id:"B30",cat:"sep",code:"X",reason:"",oec:"DIF",es:"SEP por inscripción iniciada por CMS o el Estado",en:"SEP for CMS or State-initiated enrollment",applies:[2026,2027],window:"Dentro de los 3 meses siguientes a la fecha efectiva de la asignación o a la notificación, lo que sea más tarde. Una sola elección.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: aviso de asignación (fecha efectiva y fecha del aviso). MARx: inscripción asignada.",state:"Las inscripciones pasivas/facilitadas las hacen los estados según sus programas.",dateRule:{months:3,label:"Fecha efectiva de la asignación o del aviso (la más tarde)"}},
+{id:"B30",cat:"sep",code:"X",reason:"",oec:"DIF",es:"SEP por inscripción iniciada por CMS o el Estado",en:"SEP for CMS or State-initiated enrollment",applies:[2026,2027],window:"Dentro de los 3 meses siguientes a la fecha efectiva de la asignación o a la notificación, lo que sea más tarde. Una sola elección.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: aviso de asignación (fecha efectiva y fecha del aviso). MARx: inscripción asignada.",state:"Las inscripciones pasivas/facilitadas las hacen los estados según sus programas.",dateRule:{months:3,later:true,label:"Fecha efectiva de la asignación o del aviso (la más tarde)"}},
 {id:"B31",cat:"sep",code:"S",reason:"25",oec:"INV",es:"SEP por baja involuntaria de MA-PD por perder la Parte B",en:"SEP for involuntary disenrollment from MA-PD due to loss of Part B",applies:[2026,2027],window:"Empieza cuando le avisan de la pérdida de la Parte B; termina 2 meses después del mes del aviso.",effective:"1.º del mes siguiente a la recepción.",verify:"Cliente: aviso de pérdida de Parte B y fecha. MARx: derecho a Parte A vigente.",state:"",dateRule:{months:2,label:"Fecha del aviso de pérdida de Parte B"}},
-{id:"B32",cat:"sep",code:"S",reason:"37",oec:"LAW",es:"SEP por presencia legal / verificación de estatus (2026 y 2027 — reglas distintas)",en:"SEP for lawfully present / status verification",applies:[2026,2027],window:"2026: empieza el mes en que obtiene la presencia legal; termina 2 meses después de ese mes. 2027 (REEMPLAZADO): SEP de verificación de estatus — la presencia legal sola ya no basta; se requiere evidencia SSA del estatus calificante y el aviso de Medicare. Ventanas 2027 basadas en el aviso, no en la fecha de presencia legal.",effective:"1.º del mes siguiente a la recepción.",verify:"2026: fecha en que obtuvo presencia legal; MARx: derecho a A/B. 2027: evidencia de estatus de la SSA y aviso de Medicare.",state:"",notfound:true,warn:"CAMBIO 2027: el SEP de presencia legal fue reemplazado por el SEP de verificación de estatus (regla final PFS CY2027, 9 nov 2026). El código MARx 2027 no se encontró — no usar el 37 para elecciones 2027 sin confirmar en PCUG/Sunfire. Las ventanas 2027 vienen de una guía de terceros que cita la regla final; verificar el Federal Register."},
+{id:"B32",cat:"sep",code:"S",reason:"37",oec:"LAW",es:"SEP por presencia legal / verificación de estatus (2026 y 2027 — reglas distintas)",en:"SEP for lawfully present / status verification",applies:[2026,2027],window:"2026: empieza el mes en que obtiene la presencia legal; termina 2 meses después de ese mes. 2027 (REEMPLAZADO): SEP de verificación de estatus — la presencia legal sola ya no basta; se requiere evidencia SSA del estatus calificante y el aviso de Medicare. Ventanas 2027 basadas en el aviso, no en la fecha de presencia legal.",effective:"1.º del mes siguiente a la recepción.",verify:"2026: fecha en que obtuvo presencia legal; MARx: derecho a A/B. 2027: evidencia de estatus de la SSA y aviso de Medicare.",state:"",dateRule:{months:2,label:"Fecha de presencia legal o del aviso"},notfound:true,warn:"CAMBIO 2027: el SEP de presencia legal fue reemplazado por el SEP de verificación de estatus (regla final PFS CY2027, 9 nov 2026). El código MARx 2027 no se encontró — no usar el 37 para elecciones 2027 sin confirmar en PCUG/Sunfire. Las ventanas 2027 vienen de una guía de terceros que cita la regla final; verificar el Federal Register."},
 {id:"B33",cat:"sep",code:"S",reason:"91",oec:"PRO",es:"SEP por cambio significativo en la red de proveedores",en:"SEP for significant change in provider network",applies:[2026,2027],window:"Solo una vez por cada cambio significativo. Empieza el mes en que se notifica a los afiliados; termina 2 meses después del mes de la notificación. SEP coordinado de Part D: igual.",effective:"1.º del mes siguiente a la recepción.",verify:"El plan debe notificar a los afiliados (cuando CMS lo indique). Verificar el aviso dirigido por CMS. Remitir a 1-800-MEDICARE si no hay aviso.",state:"",cms:true,note:"Importante 2027: CMS NO finalizó el SEP general por salida de un proveedor a mitad de año. Que un médico salga de la red no crea automáticamente un SEP."},
-{id:"B34",cat:"sep",code:"S",reason:"",oec:"CSP / DSP",es:"SEP por inscribirse en Parte A o B con prima usando un SEP por condiciones excepcionales",en:"SEP for premium Part A or B enrollment using exceptional condition SEP",applies:[2026,2027],window:"Empieza al presentar la solicitud de Parte A con prima o Parte B con prima; termina tras los primeros 2 meses de inscripción en esa parte.",effective:"1.º del mes siguiente a la solicitud por el plan.",verify:"Cliente: ¿qué SEP por condiciones excepcionales usó para A/B? ¿cuándo presentó la solicitud? ¿cuándo empieza su A/B? MARx: fechas de derecho.",state:"La pérdida de Medicaid (una de las condiciones excepcionales) depende del estado.",notfound:true,warn:"Código MARx no encontrado (no aparece en el memo CMS 2021 ni en la tabla Oracle 2025). Atestaciones OEC CSP/DSP verificadas. Verificar en PCUG Tabla 3-8 / Sunfire antes de usar."},
+{id:"B34",cat:"sep",code:"S",reason:"",oec:"CSP / DSP",es:"SEP por inscribirse en Parte A o B con prima usando un SEP por condiciones excepcionales",en:"SEP for premium Part A or B enrollment using exceptional condition SEP",applies:[2026,2027],window:"Empieza al presentar la solicitud de Parte A con prima o Parte B con prima; termina tras los primeros 2 meses de inscripción en esa parte.",effective:"1.º del mes siguiente a la solicitud por el plan.",verify:"Cliente: ¿qué SEP por condiciones excepcionales usó para A/B? ¿cuándo presentó la solicitud? ¿cuándo empieza su A/B? MARx: fechas de derecho.",state:"La pérdida de Medicaid (una de las condiciones excepcionales) depende del estado.",dateRule:{months:2,label:"Fecha en que empieza su Parte A o B con prima"},notfound:true,warn:"Código MARx no encontrado (no aparece en el memo CMS 2021 ni en la tabla Oracle 2025). Atestaciones OEC CSP/DSP verificadas. Verificar en PCUG Tabla 3-8 / Sunfire antes de usar."},
 {id:"B35",cat:"sep",code:"S",reason:"",oec:"",es:"SEP de atención integrada (D-SNP integrado)",en:"SEP for integrated care",applies:[2026,2027],window:"Una vez por mes, todo el año. Solo duales totales, solo para inscribirse en un FIDE SNP, HIDE SNP o AIP D-SNP alineado con su MCO de Medicaid.",effective:"1.º del mes siguiente.",verify:"MARx: estatus dual total. Verificar que el D-SNP destino esté en la lista de D-SNP integrados de CMS para ese año y alineado con la MCO de Medicaid del cliente.",state:"SÍ — depende de que el estado tenga D-SNP integrados y MCO afiliadas (30 estados/territorios en el archivo CMS 2026).",notfound:true,warn:"Código MARx no encontrado (SEP creado en 2025; no aparece en el memo 2021 ni en la tabla Oracle 2025). Verificar en PCUG Tabla 3-8 / Sunfire. CAMBIO 2027: ciertos D-SNP deben restringir la nueva inscripción a personas inscritas o en proceso de inscribirse en su MCO de Medicaid (42 CFR 422.514(h))."},
 {id:"B36",cat:"sep",code:"S",reason:"93 / 96",oec:"OTH / EXC",es:"SEP por otras circunstancias excepcionales",en:"SEP for other exceptional circumstances",applies:[2026,2027],window:"Empieza cuando CMS toma su determinación y se notifica al afiliado.",effective:"Según las circunstancias; efectiva el 1.º del mes, puede ser prospectiva o retroactiva.",verify:"Remitir a 1-800-MEDICARE. CMS revisa los detalles y la documentación. El agente NO determina este SEP. Guardar la determinación y el número de caso.",state:"",cms:true,note:"Incluye: emergencia médica grave durante todo un período de elección, inscripción basada en información engañosa o sin conocimiento/consentimiento (variante 96 / EXC), cambio de hospicio, correo devuelto como no entregable. CAMBIO 2027: la aprobación de CMS debe obtenerse a través de un mecanismo operado por CMS."},
 /* ---- SEPs ADICIONALES EN MARx ---- */
-{id:"C1",cat:"sep",code:"S",reason:"DIR SEP",oec:"DIR SEP",es:"SEP temporal por directorio de proveedores incorrecto en Medicare Plan Finder (solo 2026)",en:"Temporary SEP for incorrect MPF provider directory",applies:[2026],window:"Dentro de los 3 meses siguientes a la fecha efectiva del plan. Solo inscripciones MA con efectivas 1 ene – 1 dic 2026, hechas por MPF o 1-800-MEDICARE.",effective:"Prospectiva, 1.º del mes siguiente a la solicitud (según Cigna).",verify:"El beneficiario debe llamar a 1-800-MEDICARE; un representante confirma que la inscripción se hizo por MPF y procesa el cambio. El agente NO lo tramita.",state:"",warn:"SOLO 2026 y SOLO vía CMS. Para 2027 no hay este derecho; usar B33 u otra vía aprobada por CMS. Los agentes no deben menospreciar el directorio de MPF ni promover este SEP (Humana)."},
+{id:"C1",cat:"sep",code:"S",reason:"DIR SEP",oec:"DIR SEP",es:"SEP temporal por directorio de proveedores incorrecto en Medicare Plan Finder (solo 2026)",en:"Temporary SEP for incorrect MPF provider directory",applies:[2026],window:"Dentro de los 3 meses siguientes a la fecha efectiva del plan. Solo inscripciones MA con efectivas 1 ene – 1 dic 2026, hechas por MPF o 1-800-MEDICARE.",effective:"Prospectiva, 1.º del mes siguiente a la solicitud (según Cigna).",verify:"El beneficiario debe llamar a 1-800-MEDICARE; un representante confirma que la inscripción se hizo por MPF y procesa el cambio. El agente NO lo tramita.",state:"",dateRule:{months:3,label:"Fecha efectiva del plan"},warn:"SOLO 2026 y SOLO vía CMS. Para 2027 no hay este derecho; usar B33 u otra vía aprobada por CMS. Los agentes no deben menospreciar el directorio de MPF ni promover este SEP (Humana)."},
 {id:"C2",cat:"sep",code:"S",reason:"94",oec:"",es:"SEP por insulina (código 94 — vigencia no verificada)",en:"Insulin SEP",applies:[],window:"No verificada — no aparece en la guía CMS CY2026 ni CY2027 §30.6.",effective:"No verificada.",verify:"PCUG Tabla 3-8; Sunfire.",state:"",notfound:true,warn:"El código 94 existe en MARx (tabla Oracle 2025) pero la guía CMS no lo lista. No usar sin verificar si sigue activo para 2026/2027 ni su ventana."},
 {id:"C3",cat:"sep",code:"S",reason:"95",oec:"",es:"SEP por corrección de la lista de planes LIS (código 95 — detalles no verificados)",en:"Plan List Correction SEP",applies:[],window:"No verificada — no aparece en la guía CMS CY2026 ni CY2027 §30.6.",effective:"No verificada.",verify:"PCUG Tabla 3-8; Sunfire.",state:"",notfound:true,warn:"El código 95 existe en MARx (tabla Oracle 2025) pero los detalles no están verificados. No usar sin verificar."}
 ];
 
 /* ============ PREGUNTAS ============ */
 const QUESTIONS = [
-{g:"Lo básico",id:"q-new",t:"¿Es nuevo en Medicare (primera vez con Parte A y B)?",h:"Ver en MARx: fechas de derecho a Parte A y B. Cliente: fecha de nacimiento.",p:["A1","A2"]},
-{g:"Lo básico",id:"q-ma-now",t:"¿Está inscrito ahora mismo en un plan MA?",h:"MARx: inscripción actual en MA y fecha efectiva. Importa para el MA OEP.",p:[],auto:"oep-check"},
-{g:"Lo básico",id:"q-65",t:"¿Cumplió 65 recientemente y se inscribió en su primer plan MA?",h:"MARx: fecha efectiva del MA y que fue su primer MA en el IEP de los 65.",p:["B1"],date:"Fecha efectiva de su plan MA"},
-{g:"Lo básico",id:"q-retro",t:"¿Le reconocieron el derecho a Medicare con fecha retroactiva (aviso tardío de la SSA)?",h:"Cliente: fecha del aviso de la SSA. MARx: fechas de derecho.",p:["B2"],date:"Fecha del aviso de la SSA"},
-{g:"Lo básico",id:"q-gep",t:"¿Se inscribió en la Parte B durante el GEP (ene–mar) y NO tiene Parte A sin prima?",h:"Cliente: ¿se inscribió en Parte B en el GEP? MARx: fechas de derecho.",p:["B3","A6"]},
-{g:"Lo básico",id:"q-medigap",t:"¿Canceló su Medigap al entrar a su primer MA y han pasado menos de 12 meses?",h:"Cliente: ¿canceló Medigap al entrar al primer MA? ¿tiene derecho a emisión garantizada?",p:["B4"],date:"Fecha efectiva de su primer plan MA"},
-{g:"Mudanza y residencia",id:"q-move",t:"¿Se mudó (cambio permanente de residencia) o se va a mudar?",h:"Cliente: dirección permanente nueva exacta y fecha de la mudanza. MARx: plan actual y área de servicio.",p:["B20"],date:"Fecha de la mudanza"},
-{g:"Mudanza y residencia",id:"q-ltc",t:"¿Vive en un centro de cuidado a largo plazo (LTC) o salió de uno hace menos de 2 meses?",h:"Cliente: nombre de la institución, fecha de ingreso/salida. MARx: inscripción actual.",p:["B5","A5"]},
-{g:"Mudanza y residencia",id:"q-oepi-out",t:"¿Usó el OEPI para salir de un MA-PD y ahora quiere un PDP?",h:"MARx: inscripción MA-PD y fecha de baja. Cliente: fecha de solicitud de baja.",p:["B6"]},
-{g:"Cobertura y empleo",id:"q-eghp",t:"¿Tiene cobertura de empleador o sindicato, la perdió, o va a salir de ella?",h:"Cliente: carta del empleador con la fecha en que termina la cobertura; tipo: activo, jubilado o COBRA.",p:["B16"],date:"Fecha en que termina la cobertura del empleador"},
-{g:"Cobertura y empleo",id:"q-loss-cred",t:"¿Perdió involuntariamente su cobertura acreditable de medicamentos?",h:"Cliente: carta/aviso de pérdida. ¿Era acreditable? ¿Involuntaria? No cuenta si fue por no pagar la prima.",p:["B17"],date:"Fecha de la pérdida o del aviso (la más tarde)"},
-{g:"Cobertura y empleo",id:"q-not-informed",t:"¿No le avisaron bien de la pérdida de su cobertura acreditable?",h:"Remitir a 1-800-MEDICARE. Requiere determinación de CMS, caso por caso.",p:["B18"]},
-{g:"Cobertura y empleo",id:"q-other-cred",t:"¿Va a salir de Part D para tomar otra cobertura acreditable (VA, TRICARE, empleador)?",h:"Cliente: ¿qué otra cobertura acreditable tiene? MARx: inscripción Part D actual.",p:["B19"]},
-{g:"Medicaid / Extra Help / dual",id:"q-dual",t:"¿Tiene Medicaid (dual) o Extra Help (LIS)?",h:"MARx: estatus dual/LIS vigente y bandera de 'at-risk'. Sunfire: atestación MDE.",p:["B7"]},
-{g:"Medicaid / Extra Help / dual",id:"q-dual-change",t:"¿Ganó, perdió o le cambió el nivel de Medicaid o de Extra Help?",h:"MARx: cambio de estatus dual/LIS y fecha. Cliente: fecha del aviso del estado o de la SSA.",p:["B8"],date:"Fecha del cambio o del aviso (la más tarde)"},
-{g:"Medicaid / Extra Help / dual",id:"q-spap",t:"¿Está en un SPAP estatal o perdió la elegibilidad del SPAP?",h:"Cliente: ¿está en un SPAP? ¿cuándo lo perdió? Verificar que sea un SPAP calificado.",p:["B9"],date:"Fecha de pérdida del SPAP o del aviso",spap:true},
-{g:"Medicaid / Extra Help / dual",id:"q-integrated",t:"¿Es dual TOTAL y quiere un D-SNP integrado (FIDE / HIDE / AIP) alineado con su Medicaid?",h:"MARx: estatus dual total. Verificar que el D-SNP esté en la lista de D-SNP integrados de CMS del año.",p:["B35"]},
-{g:"Su plan",id:"q-plan-end",t:"¿Su plan o contrato terminó, no renovó o redujo su área de servicio?",h:"Cliente: carta/aviso con la fecha efectiva. MARx: plan actual y fecha de baja.",p:["B10"],date:"Fecha efectiva de la terminación"},
-{g:"Su plan",id:"q-cost-nonrenew",t:"¿Su cost plan no renueva en su área?",h:"Cliente: aviso de no renovación del cost plan. MARx: inscripción actual.",p:["B11"]},
-{g:"Su plan",id:"q-pace",t:"¿Está en PACE y quiere salir, o está en MA/Part D y quiere entrar a PACE?",h:"Cliente: fecha efectiva de baja de PACE o del plan. La organización PACE debe confirmar elegibilidad.",p:["B12"],date:"Fecha efectiva de la baja"},
-{g:"Su plan",id:"q-snp-loss",t:"¿Perdió el estatus para seguir en su SNP?",h:"MARx: baja involuntaria del SNP y fecha efectiva. Cliente: aviso del plan.",p:["B13"],date:"Fecha efectiva de la baja del SNP"},
-{g:"Su plan",id:"q-csnp",t:"¿Tiene una condición crónica grave y quiere un C-SNP, o le dijeron que no califica para el C-SNP?",h:"Cliente: diagnóstico y verificación del proveedor. Plan: confirmación de elegibilidad.",p:["B14"]},
-{g:"Su plan",id:"q-cost-out",t:"¿Salió de un cost plan con Part D opcional?",h:"Cliente: fecha de solicitud de baja Y fecha efectiva de fin del cost plan.",p:["B15"]},
-{g:"Su plan",id:"q-5star",t:"¿Quiere inscribirse en un plan de 5 estrellas?",h:"Verificar en Medicare Plan Finder que el plan tenga 5 estrellas para ese año de contrato y esté en el condado del cliente.",p:["B22"]},
-{g:"Su plan",id:"q-5star-nopd",t:"¿Usó el SEP 5 estrellas para entrar a un plan SIN Part D (PFFS o cost plan)?",h:"Cliente: ¿usó el SEP 5 estrellas este mes? ¿El plan destino es PFFS sin Part D o cost plan?",p:["B23"]},
-{g:"Su plan",id:"q-network",t:"¿CMS determinó un cambio significativo en la red de proveedores de su plan?",h:"El plan debe notificar a los afiliados cuando CMS lo indique. Verificar el aviso. Si no hay aviso, remitir a 1-800-MEDICARE.",p:["B33"]},
-{g:"Su plan",id:"q-receivership",t:"¿Su plan fue puesto en administración judicial (receivership)?",h:"El plan debe notificar a sus afiliados cuando CMS lo indique. Verificar el aviso.",p:["B26"]},
-{g:"Su plan",id:"q-lpi",t:"¿Su plan es de bajo rendimiento consistente (menos de 3 estrellas los últimos 3 años)?",h:"Verificar en Medicare Plan Finder / CMS la designación de bajo rendimiento para ese año.",p:["B27"]},
-{g:"Desastre y casos especiales",id:"q-disaster",t:"¿Le afectó un desastre o emergencia declarado (FEMA, estatal o local)?",h:"Verificar la declaración en fema.gov/disasters y las fechas del incidente. Cliente: ¿residía en el condado afectado? ¿Qué otro período tenía y perdió por el desastre?",p:["B25"]},
-{g:"Desastre y casos especiales",id:"q-accessible",t:"¿Pidió materiales en formato accesible (Braille, audio) y llegaron tarde?",h:"El plan puede determinar la elegibilidad con documentación del tiempo que tomó entregar la versión accesible.",p:["B24"]},
-{g:"Desastre y casos especiales",id:"q-lost-b",t:"¿Perdió la Parte B y lo dieron de baja del MA-PD?",h:"Cliente: aviso de pérdida de Parte B y fecha. MARx: derecho a Parte A vigente.",p:["B31"],date:"Fecha del aviso de pérdida de Parte B"},
-{g:"Desastre y casos especiales",id:"q-premium-ab",t:"¿Se inscribió en Parte A o B con prima usando un SEP por condiciones excepcionales?",h:"Cliente: ¿qué SEP por condiciones excepcionales usó? ¿Cuándo presentó la solicitud? ¿Cuándo empieza su A/B?",p:["B34"]},
-{g:"Desastre y casos especiales",id:"q-presence",t:"¿Obtuvo presencia legal (2026) o verificación de estatus de no ciudadano (2027)?",h:"2026: fecha en que obtuvo presencia legal. 2027: evidencia de estatus de la SSA y aviso de Medicare.",p:["B32"]},
-{g:"Desastre y casos especiales",id:"q-mpf",t:"¿Se inscribió por Medicare Plan Finder con información incorrecta del directorio de proveedores?",h:"El beneficiario debe llamar a 1-800-MEDICARE. Solo 2026, solo vía CMS. El agente no lo tramita.",p:["C1"]},
-{g:"Requieren aprobación de CMS",id:"q-fed-error",t:"¿Su inscripción (o no inscripción) en Part D fue por error de un empleado federal?",h:"Remitir a 1-800-MEDICARE. Requiere determinación de CMS, caso por caso.",p:["B21"]},
-{g:"Requieren aprobación de CMS",id:"q-violation",t:"¿Su plan violó el contrato o le dio información engañosa al venderle?",h:"Remitir a 1-800-MEDICARE. Requiere determinación de CMS.",p:["B28"]},
+{g:"Lo básico",id:"q-new",t:"¿Es la primera vez que tiene Medicare (Partes A y B)?",h:"Pregúntale: ¿cuándo le aprobaron la Parte A y la Parte B? — Verifica en MARx: fechas de derecho a A y B (ponlas arriba, en Datos del caso, y las ventanas del IEP y del ICEP se calculan solas).",p:["A1","A2"]},
+{g:"Lo básico",id:"q-65",t:"¿Cumplió 65 hace poco y este es su primer plan Advantage?",h:"Pregúntale: ¿cuándo empezó su plan? — Verifica en MARx: fecha efectiva y que fue su primer MA en el IEP de los 65. La fecha se toma de Datos del caso.",p:["B1"],shared:"marx"},
+{g:"Lo básico",id:"q-retro",t:"¿Le reconocieron Medicare con fecha de antes, pero el aviso de la SSA le llegó tarde?",h:"Pregúntale: ¿cuándo le llegó el aviso de la SSA? — Verifica en MARx: fechas de derecho a A y B.",p:["B2"],date:"¿Cuándo le llegó el aviso de la SSA?"},
+{g:"Lo básico",id:"q-gep",t:"¿Se inscribió en la Parte B entre enero y marzo (GEP) y no tiene Parte A gratis?",h:"Pregúntale: ¿se inscribió en la Parte B en enero, febrero o marzo? — Verifica en MARx: fechas de derecho y si tiene Parte A sin prima.",p:["B3","A6"]},
+{g:"Lo básico",id:"q-medigap",t:"¿Canceló su Medigap cuando entró a su primer plan Advantage?",h:"Pregúntale: ¿tenía Medigap y lo canceló al entrar al plan? ¿cuándo empezó el plan? — Verifica en MARx: fecha efectiva del primer MA. La fecha se toma de Datos del caso; el derecho de prueba dura 12 meses.",p:["B4"],shared:"marx"},
+{g:"Mudanza y residencia",id:"q-move",t:"¿Se mudó a una casa nueva o se va a mudar pronto?",h:"Pregúntale: ¿qué día se mudó o se muda? ¿La mudanza es fuera de su condado o área? — Verifica en MARx: plan actual y área de servicio.",p:["B20"],date:"¿Qué día se mudó (o se muda)?"},
+{g:"Mudanza y residencia",id:"q-ltc",t:"¿Vive en un centro de cuidado (nursing home, LTC) o salió de uno hace poco?",h:"Pregúntale: ¿sigue viviendo ahí o ya salió? ¿cuándo salió? — Verifica en MARx: inscripción actual.",p:["B5","A5"],date:"¿Cuándo salió de la institución? (dejar vacío si sigue ahí)"},
+{g:"Mudanza y residencia",id:"q-oepi-out",t:"¿Salió de un plan Advantage usando el período de institucionalizado y ahora quiere solo medicamentos (PDP)?",h:"Pregúntale: ¿cuándo terminó su inscripción en el plan Advantage? — Verifica en MARx: inscripción MA-PD y fecha de baja.",p:["B6"],date:"¿Cuándo terminó su inscripción en el MA?"},
+{g:"Cobertura y empleo",id:"q-eghp",t:"¿Tenía seguro por su trabajo o el de su esposo/a y lo perdió o lo va a perder?",h:"Pregúntale: ¿cuándo termina esa cobertura? Pídele la carta del empleador. — Verifica: tipo de cobertura (activo, jubilado o COBRA).",p:["B16"],date:"¿Cuándo termina la cobertura del empleador?"},
+{g:"Cobertura y empleo",id:"q-loss-cred",t:"¿Perdió su cobertura de medicamentos del trabajo o de otro plan, sin que fuera su culpa?",h:"Pregúntale: ¿cuándo perdió la cobertura y cuándo le llegó el aviso? La ventana se calcula con la fecha más tarde. ¿Dejó de pagar la prima? (eso no cuenta como involuntario) — Verifica: que la cobertura era acreditable.",p:["B17"],date:"¿Cuándo perdió la cobertura?",date2:"¿Cuándo le llegó el aviso de la pérdida?"},
+{g:"Cobertura y empleo",id:"q-not-informed",t:"¿No le avisaron bien de que iba a perder su cobertura de medicamentos?",h:"Remitir a 1-800-MEDICARE. Requiere determinación de CMS, caso por caso.",p:["B18"]},
+{g:"Cobertura y empleo",id:"q-other-cred",t:"¿Quiere salir de Part D para tomar otra cobertura de medicamentos (VA, TRICARE, trabajo)?",h:"Pregúntale: ¿qué otra cobertura tiene? — Verifica en MARx: inscripción Part D actual.",p:["B19"]},
+{g:"Medicaid / Extra Help / dual",id:"q-dual",t:"¿Tiene Medicaid o ayuda Extra Help (LIS) para sus medicinas?",h:"Pregúntale: ¿tiene Medicaid o le ayudan a pagar las medicinas? — Verifica en MARx: estatus dual/LIS vigente y bandera de 'at-risk'. Sunfire: atestación MDE.",p:["B7"]},
+{g:"Medicaid / Extra Help / dual",id:"q-dual-change",t:"¿Le llegó una carta diciendo que su Medicaid o su Extra Help cambió, empezó o se terminó?",h:"Pregúntale: ¿cuándo cambió y cuándo le llegó el aviso? La ventana se calcula con la fecha más tarde de las dos. — Verifica en MARx: cambio de estatus dual/LIS y fecha.",p:["B8"],date:"¿Cuándo cambió su Medicaid o Extra Help?",date2:"¿Cuándo le llegó el aviso del cambio?"},
+{g:"Medicaid / Extra Help / dual",id:"q-spap",t:"¿Tiene ayuda estatal para medicinas (SPAP) o la perdió?",h:"Pregúntale: ¿cuándo perdió el SPAP y cuándo le avisaron? La ventana se calcula con la fecha más tarde. — Verifica que sea un SPAP calificado y el estado.",p:["B9"],date:"¿Cuándo perdió el SPAP?",date2:"¿Cuándo le avisaron de la pérdida?",spap:true},
+{g:"Medicaid / Extra Help / dual",id:"q-integrated",t:"¿Tiene Medicaid completo y quiere un plan D-SNP integrado con su Medicaid?",h:"Pregúntale: ¿su Medicaid es completo? — Verifica en MARx: estatus dual total. El D-SNP debe estar en la lista de D-SNP integrados de CMS del año y alineado con su MCO de Medicaid.",p:["B35"]},
+{g:"Su plan",id:"q-plan-end",t:"¿Le llegó una carta de su plan diciendo que se termina, que no sigue el año que viene o que se achica su área?",h:"Pregúntale: ¿qué dice la carta y cuándo es efectiva la terminación? — Verifica en MARx: plan actual y fecha de baja. Sunfire: atestación EOC o MYT.",p:["B10"],date:"¿Cuándo es efectiva la terminación?",sub:{label:"¿Qué pasó con su plan?",options:[["norenovo","No renovó (termina el 31 de diciembre)"],["termino","El plan terminó (o terminaron de mutuo acuerdo)"],["cms","CMS terminó el plan"],["area","Solo redujo su área de servicio — verificar ventana"]]}},
+{g:"Su plan",id:"q-cost-nonrenew",t:"¿Su cost plan no sigue en su área el año que viene?",h:"Pregúntale: ¿le llegó el aviso de no renovación? — Verifica en MARx: inscripción actual.",p:["B11"]},
+{g:"Su plan",id:"q-pace",t:"¿Está en PACE y quiere salir, o quiere entrar a PACE?",h:"Pregúntale: ¿cuándo fue efectiva la baja de PACE o del plan? — Verifica: la organización PACE debe confirmar elegibilidad.",p:["B12"],date:"¿Cuándo fue efectiva la baja?"},
+{g:"Su plan",id:"q-snp-loss",t:"¿Le dijeron que ya no califica para seguir en su plan SNP?",h:"Pregúntale: ¿cuándo es efectiva la baja del SNP? — Verifica en MARx: baja involuntaria del SNP y fecha efectiva. Revisar la política de 'deeming' del plan (1 a 6 meses).",p:["B13"],date:"¿Cuándo es efectiva la baja del SNP?"},
+{g:"Su plan",id:"q-csnp",t:"¿Tiene una condición crónica grave y quiere un plan C-SNP, o le dijeron que no califica para el C-SNP?",h:"Pregúntale: ¿qué condición tiene? ¿Le avisaron que no califica? ¿cuándo? — Verifica: diagnóstico con el proveedor y confirmación de elegibilidad del plan.",p:["B14"],date:"¿Cuándo le avisaron que no califica? (solo si le dijeron que no)"},
+{g:"Su plan",id:"q-cost-out",t:"¿Salió de un cost plan que tenía Part D opcional?",h:"Pregúntale: ¿cuándo pidió la baja y cuándo terminó el cost plan? Anota las dos fechas. — Verifica en MARx: inscripción actual.",p:["B15"],date:"¿Cuándo pidió la baja del cost plan?",date2:"¿Cuándo terminó el cost plan?"},
+{g:"Su plan",id:"q-5star",t:"¿Quiere cambiarse a un plan de 5 estrellas?",h:"Pregúntale: ¿ya usó el SEP 5 estrellas este año? (solo se puede una vez por año) — Verifica en Medicare Plan Finder: 5 estrellas para ese año de contrato y en su condado.",p:["B22"]},
+{g:"Su plan",id:"q-5star-nopd",t:"¿Usó el SEP 5 estrellas este mes para entrar a un plan SIN medicamentos (PFFS o cost plan)?",h:"Pregúntale: ¿en qué mes usó el SEP 5 estrellas? ¿El plan es PFFS sin Part D o cost plan? — Verifica: el plan destino no es MA coordinado.",p:["B23"],date:"¿En qué mes usó el SEP 5 estrellas?"},
+{g:"Su plan",id:"q-network",t:"¿CMS le avisó de un cambio grande en los médicos de su plan?",h:"Pregúntale: ¿le llegó el aviso de CMS o del plan? — Verifica el aviso dirigido por CMS. Si no hay aviso, remitir a 1-800-MEDICARE. Ojo: que un médico salga de la red no crea SEP por sí solo.",p:["B33"]},
+{g:"Su plan",id:"q-receivership",t:"¿Le avisaron que su plan entró en administración judicial?",h:"Pregúntale: ¿le llegó el aviso del plan? — Verifica el aviso (cuando CMS lo indique).",p:["B26"]},
+{g:"Su plan",id:"q-lpi",t:"¿Su plan tiene menos de 3 estrellas varios años seguidos (bajo rendimiento)?",h:"Verifica en Medicare Plan Finder / CMS la designación de bajo rendimiento consistente para ese año.",p:["B27"]},
+{g:"Desastre y casos especiales",id:"q-disaster",t:"¿Le afectó un desastre o emergencia (huracán, inundación, incendio)?",h:"Pregúntale: ¿cuándo ocurrió? ¿Vivía en el condado afectado? ¿Qué otro período tenía y perdió por el desastre? — Verifica la declaración en fema.gov/disasters (condados elegibles) y las fechas del incidente.",p:["B25"],date:"¿Cuándo ocurrió el desastre o la emergencia?"},
+{g:"Desastre y casos especiales",id:"q-accessible",t:"¿Pidió los materiales de su plan en Braille o audio y llegaron tarde?",h:"Pregúntale: ¿cuánto tardaron en llegarle? — Verifica: el plan puede determinar la elegibilidad con documentación del tiempo que tomó.",p:["B24"]},
+{g:"Desastre y casos especiales",id:"q-lost-b",t:"¿Perdió la Parte B y lo dieron de baja de su plan Advantage?",h:"Pregúntale: ¿cuándo le llegó el aviso de la pérdida de Parte B? — Verifica en MARx: derecho a Parte A vigente.",p:["B31"],date:"¿Cuándo le llegó el aviso de la pérdida de Parte B?"},
+{g:"Desastre y casos especiales",id:"q-premium-ab",t:"¿Se inscribió en Parte A o B pagando prima por una situación especial?",h:"Pregúntale: ¿qué situación especial usó? ¿Cuándo presentó la solicitud y cuándo empieza su Parte A o B? — Verifica en MARx: fechas de derecho.",p:["B34"],date:"¿Cuándo empieza su Parte A o B con prima?",date2:"¿Cuándo presentó la solicitud?"},
+{g:"Desastre y casos especiales",id:"q-presence",t:"¿Obtuvo su presencia legal hace poco, o le pidieron verificar su estatus?",h:"2026: pregúntale cuándo obtuvo presencia legal. 2027: pide evidencia de estatus de la SSA y el aviso de Medicare. — Verifica en MARx: derecho a A/B.",p:["B32"],date:"¿Cuándo obtuvo presencia legal o le llegó el aviso?"},
+{g:"Desastre y casos especiales",id:"q-mpf",t:"¿Se inscribió por Medicare Plan Finder y el directorio de médicos estaba mal?",h:"El beneficiario debe llamar a 1-800-MEDICARE. Solo 2026, solo vía CMS. El agente no lo tramita.",p:["C1"],date:"¿Cuándo empezó su plan (fecha efectiva)?"},
+{g:"Requieren aprobación de CMS",id:"q-fed-error",t:"¿Un empleado federal le dio información mal y por eso no se inscribió (o se inscribió mal) en Part D?",h:"Remitir a 1-800-MEDICARE. Requiere determinación de CMS, caso por caso.",p:["B21"]},
+{g:"Requieren aprobación de CMS",id:"q-violation",t:"¿Su plan rompió el contrato o le mintió al venderle el plan?",h:"Remitir a 1-800-MEDICARE. Requiere determinación de CMS.",p:["B28"]},
 {g:"Requieren aprobación de CMS",id:"q-sanction",t:"¿CMS sancionó a su plan?",h:"Seguir las instrucciones del aviso autorizado por CMS. Remitir a 1-800-MEDICARE.",p:["B29"]},
-{g:"Requieren aprobación de CMS",id:"q-cms-action",t:"¿CMS o el Estado lo inscribió en un plan (asignación pasiva, facilitada o reasignación)?",h:"Cliente: aviso de asignación (fecha efectiva y fecha del aviso). MARx: inscripción asignada.",p:["B30"],date:"Fecha efectiva de la asignación o del aviso (la más tarde)"},
-{g:"Requieren aprobación de CMS",id:"q-exceptional",t:"¿Hubo circunstancias excepcionales fuera de su control (emergencia médica grave, inscripción sin su conocimiento, correo devuelto)?",h:"Remitir a 1-800-MEDICARE. CMS revisa los detalles y la documentación.",p:["B36"]}
+{g:"Requieren aprobación de CMS",id:"q-cms-action",t:"¿CMS o el Estado lo metió en un plan sin que usted lo pidiera?",h:"Pregúntale: ¿cuándo empezó ese plan y cuándo le llegó el aviso? La ventana se calcula con la fecha más tarde. — Verifica en MARx: inscripción asignada.",p:["B30"],date:"¿Cuándo empezó el plan asignado?",date2:"¿Cuándo le llegó el aviso de la asignación?"},
+{g:"Requieren aprobación de CMS",id:"q-exceptional",t:"¿Pasó algo grave fuera de su control que le impidió inscribirse (emergencia médica, lo inscribieron sin su permiso, correo devuelto)?",h:"Remitir a 1-800-MEDICARE. CMS revisa los detalles y la documentación.",p:["B36"]}
 ];
 
 const SPAP_STATES = {PA:"PACE y PACENET",NJ:"PAAD y Senior Gold",NY:"EPIC",VT:"VPharm",WI:"SeniorCare",MA:"Prescription Advantage",MD:"SPDAP",ME:"Low Cost Drugs for the Elderly or Disabled (DEL)",RI:"RIPAE",MO:"MORx",MT:"Big Sky Rx",IN:"HoosierRx",DE:"DPAP",CT:"(según algunas listas 2026)"};
@@ -539,6 +561,7 @@ function fixedWindow(kind, year){
   if(kind==="aep") return {start:new Date(year-1,9,15), end:new Date(year-1,11,7)};
   if(kind==="oep") return {start:new Date(year,0,1), end:new Date(year,2,31)};
   if(kind==="5star") return {start:new Date(year-1,11,8), end:new Date(year,10,30)};
+  if(kind==="cost") return {start:new Date(year-1,11,8), end:lastDay(year,1)};
   return null;
 }
 function inRange(d,a,b){ return d && a && b && d>=a && d<=b; }
@@ -550,6 +573,17 @@ stateSel.value = "FL";
 const todayInput = $("#today");
 const now = new Date();
 todayInput.value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`;
+
+/* ---- Extras de cada pregunta: fechas (una o dos), subtipo o fecha compartida MARx ---- */
+function extrasHtml(q){
+  let h = `<div class="qdates" style="display:none">`;
+  if(q.date) h += `<div class="qdate"><label>${q.date}</label><input type="date" data-qdate="${q.id}"></div>`;
+  if(q.date2) h += `<div class="qdate"><label>${q.date2}</label><input type="date" data-qdate2="${q.id}"></div>`;
+  if(q.shared==="marx") h += `<div class="qh">La fecha se toma de «Fecha de inicio de su último plan en MARx», arriba en Datos del caso.</div>`;
+  if(q.sub) h += `<div class="qdate"><label>${q.sub.label}</label><select data-qsub="${q.id}"><option value="">Seleccionar…</option>${q.sub.options.map(o=>`<option value="${o[0]}">${o[1]}</option>`).join("")}</select></div>`;
+  h += `<span class="qwin"></span></div>`;
+  return h;
+}
 
 /* ---- Preguntas (grupos plegables; "Requieren aprobación de CMS" nace plegado) ---- */
 const qWrap = $("#questions");
@@ -569,7 +603,7 @@ QUESTIONS.forEach(q=>{
   div.className="q"; div.id="wrap-"+q.id;
   let extra = "";
   if(q.spap) extra = `<div class="qh" data-spap-note></div>`;
-  if(q.date) extra += `<div class="qdate" style="display:none"><label>${q.date}</label><input type="date" data-qdate="${q.id}"></div>`;
+  extra += extrasHtml(q);
   div.innerHTML = `<input type="checkbox" data-q="${q.id}"><span><span class="qt">${q.t}</span><span class="qh">${q.h}</span>${extra}</span>`;
   currentDetails.appendChild(div);
 });
@@ -578,25 +612,25 @@ function syncQuickSide(qid, checked){
   if(!quick) return;
   quick.checked = checked;
   const qw = document.getElementById("wrap-quick-"+qid);
-  if(qw){ qw.classList.toggle("on", checked); const d = qw.querySelector(".qdate-quick"); if(d) d.style.display = checked ? "block" : "none"; }
+  if(qw){ qw.classList.toggle("on", checked); const d = qw.querySelector(".qdates-quick"); if(d) d.style.display = checked ? "block" : "none"; }
 }
 function syncQuestionSide(qid, checked){
   const cb = document.querySelector(`input[type=checkbox][data-q="${qid}"]`);
   if(!cb) return;
   cb.checked = checked;
   const wrap = document.getElementById("wrap-"+qid);
-  if(wrap){ wrap.classList.toggle("on", checked); const d = wrap.querySelector(".qdate"); if(d) d.style.display = checked ? "block" : "none"; }
+  if(wrap){ wrap.classList.toggle("on", checked); const d = wrap.querySelector(".qdates"); if(d) d.style.display = checked ? "block" : "none"; }
 }
 qWrap.addEventListener("change", e=>{
   const cb = e.target.closest("input[type=checkbox][data-q]");
   if(cb){
     const wrap = document.getElementById("wrap-"+cb.dataset.q);
     wrap.classList.toggle("on", cb.checked);
-    const d = wrap.querySelector(".qdate"); if(d) d.style.display = cb.checked ? "block" : "none";
+    const d = wrap.querySelector(".qdates"); if(d) d.style.display = cb.checked ? "block" : "none";
     syncQuickSide(cb.dataset.q, cb.checked);
     render();
   }
-  if(e.target.matches("input[data-qdate]")) render();
+  if(e.target.matches("input[data-qdate],input[data-qdate2],select[data-qsub]")) render();
 });
 
 /* ---- Lo más común (Fase 1 + 3): los 8 SEPs con más volumen en Mejora, mayo 2026 ---- */
@@ -605,15 +639,14 @@ MEJORA_TOP_SEPS.forEach(s=>{
   const q = QUESTIONS.find(x=>x.id===s.q);
   const div = document.createElement("label");
   div.className = "q"; div.id = "wrap-quick-"+s.q;
-  const dateHtml = q && q.date
-    ? `<div class="qdate qdate-quick" style="display:none"><label>${q.date}</label><input type="date" data-qdate="${s.q}"></div>` : "";
+  const dateHtml = q ? extrasHtml(q).replace('class="qdates"', 'class="qdates qdates-quick"') : "";
   div.innerHTML = `<input type="checkbox" data-quick="${s.q}"><span><span class="qt">${s.code} · ${s.label}</span><span class="qstats"><b>${s.volPct}%</b> del volumen · <b>${s.confPct}%</b> confirmado (mayo 2026)</span><span class="qh">${q ? q.h : ""}</span>${dateHtml}</span>`;
   quickWrap.appendChild(div);
 });
 quickWrap.addEventListener("change", e=>{
   const cb = e.target.closest("input[type=checkbox][data-quick]");
   if(cb){ syncQuestionSide(cb.dataset.quick, cb.checked); syncQuickSide(cb.dataset.quick, cb.checked); render(); return; }
-  if(e.target.matches("input[data-qdate]")) render();
+  if(e.target.matches("input[data-qdate],input[data-qdate2],select[data-qsub]")) render();
 });
 function updateSpapNote(){
   const st = stateSel.value;
@@ -646,29 +679,130 @@ function matchedIds(){
   });
   return [...ids];
 }
-function questionDate(qid){
-  const inps = [...document.querySelectorAll(`input[data-qdate="${qid}"]`)];
-  const filled = inps.find(i=>i.value);
-  return filled ? parseDate(filled.value) : (inps[0] ? parseDate(inps[0].value) : null);
+/* ---- Fechas con lógica real: cada SEP usa la fecha que le corresponde ----
+   - dateRule.later: la ventana se calcula con la fecha MÁS TARDE (evento o aviso).
+   - shared:"marx": la fecha es la de Datos del caso (inicio del último plan en MARx).
+   - B10: la ventana depende del subtipo de terminación elegido en la pregunta.
+   - A1/A2: las ventanas se calculan con las fechas de derecho a A y B de Datos del caso. */
+function qDates(qid){
+  const d1 = [...document.querySelectorAll(`input[data-qdate="${qid}"]`)].map(i=>parseDate(i.value)).find(Boolean) || null;
+  const d2 = [...document.querySelectorAll(`input[data-qdate2="${qid}"]`)].map(i=>parseDate(i.value)).find(Boolean) || null;
+  return {d1, d2};
+}
+function qSub(qid){
+  const s = document.querySelector(`select[data-qsub="${qid}"]`);
+  return s ? s.value : "";
+}
+function caseData(){
+  return {
+    marxStart: parseDate(nVal("nMarxStart")),
+    firstMA: radioVal("nFirstMA"),
+    entA: parseDate(nVal("nEntA")),
+    entB: parseDate(nVal("nEntB")),
+    maNow: radioVal("nMaNow"),
+    oepUsed: !!($("#nOepUsed") && $("#nOepUsed").checked),
+    starUsed: !!($("#nStarUsed") && $("#nStarUsed").checked)
+  };
+}
+function monthsBetween(a,b){ return (b.getFullYear()-a.getFullYear())*12 + (b.getMonth()-a.getMonth()) - (b.getDate() < a.getDate() ? 1 : 0); }
+function ruleDate(p, q){
+  if(!q) return null;
+  if(q.shared==="marx") return caseData().marxStart;
+  const {d1, d2} = qDates(q.id);
+  if(p.dateRule && p.dateRule.later) return (d1 && d2) ? (d1 > d2 ? d1 : d2) : (d1 || d2);
+  return d1;
+}
+function windowFor(p, year, today){
+  if(p.fixed){ const w = fixedWindow(p.fixed, year); return w ? {start:w.start, end:w.end, text:`Ventana fija: ${fmt(w.start)} – ${fmt(w.end)}. ${p.window}`} : null; }
+  const q = QUESTIONS.find(x=>x.p && x.p.includes(p.id));
+  if(p.id==="A1"){
+    const c = caseData();
+    if(!c.entA) return null;
+    const s = new Date(c.entA.getFullYear(), c.entA.getMonth()-3, 1);
+    const e = addMonthsEnd(c.entA.getFullYear(), c.entA.getMonth(), 3);
+    return {start:s, end:e, text:`Ventana calculada con su derecho a Parte A (${fmt(c.entA)}): ${fmt(s)} – ${fmt(e)}. ${p.window}`};
+  }
+  if(p.id==="A2"){
+    const c = caseData();
+    const base = (c.entA && c.entB) ? (c.entA > c.entB ? c.entA : c.entB) : (c.entA || c.entB);
+    if(!base) return null;
+    const s = new Date(base.getFullYear(), base.getMonth()-3, 1);
+    const e = addMonthsEnd(base.getFullYear(), base.getMonth(), 2);
+    return {start:s, end:e, text:`Ventana calculada con su derecho a A y B (${fmt(base)}): ${fmt(s)} – ${fmt(e)}. ${p.window}`};
+  }
+  if(p.id==="B10" && q){
+    const sub = qSub(q.id);
+    const d = ruleDate(p, q);
+    if(sub==="norenovo") return {start:new Date(year-1,11,8), end:lastDay(year,1), text:`No renovación: ${fmt(new Date(year-1,11,8))} – ${fmt(lastDay(year,1))}. ${p.window}`};
+    if(sub==="area") return {start:null, end:null, text:`Reducción de área: verificar la ventana con el plan o CMS. ${p.window}`};
+    if(!d) return null;
+    if(sub==="termino") return {start:new Date(d.getFullYear(), d.getMonth()-2, 1), end:addMonthsEnd(d.getFullYear(), d.getMonth(), 1), text:`Terminación por el plan: desde ${fmt(new Date(d.getFullYear(), d.getMonth()-2, 1))} hasta ${fmt(addMonthsEnd(d.getFullYear(), d.getMonth(), 1))}. ${p.window}`};
+    if(sub==="cms") return {start:new Date(d.getFullYear(), d.getMonth()-1, 1), end:addMonthsEnd(d.getFullYear(), d.getMonth(), 2), text:`Terminación por CMS: desde ${fmt(new Date(d.getFullYear(), d.getMonth()-1, 1))} hasta ${fmt(addMonthsEnd(d.getFullYear(), d.getMonth(), 2))}. ${p.window}`};
+  }
+  if(p.id==="B25" && q){
+    const {d1} = qDates(q.id);
+    if(!d1) return null;
+    return {start:d1, end:null, text:`Desde la fecha del incidente (${fmt(d1)}). El fin depende de la fecha de fin declarada por FEMA (máx. 14 meses) — verificar en fema.gov. ${p.window}`};
+  }
+  if(p.id==="B15" && q){
+    const {d1, d2} = qDates(q.id);
+    if(!d1 && !d2) return null;
+    return {start:null, end:null, text:`Fechas registradas: solicitud de baja ${d1?fmt(d1):"—"}, fin del cost plan ${d2?fmt(d2):"—"}. ${p.window}`};
+  }
+  if(p.dateRule){
+    const d = ruleDate(p, q);
+    if(!d){
+      if(p.dateRule.openIfEmpty) return {start:null, end:null, text:`Abierta mientras siga institucionalizado. Si ya salió, pon la fecha de salida para calcular el fin. ${p.window}`};
+      return null;
+    }
+    const end = addMonthsEnd(d.getFullYear(), d.getMonth(), p.dateRule.months);
+    let which = "";
+    if(p.dateRule.later && q){
+      const {d1, d2} = qDates(q.id);
+      if(d1 && d2) which = d === d1 ? " (se calculó con la fecha del evento, la más tarde)" : " (se calculó con la fecha del aviso, la más tarde)";
+    }
+    return {start:d, end, text:`Ventana estimada con la fecha que pusiste (${fmt(d)})${which}: hasta el ${fmt(end)}. ${p.window}`};
+  }
+  return null;
+}
+/* El cálculo automático: con las fechas y los datos del caso, el SEP dice
+   si aplica, si ya cerró o si falta un dato — el agente no tiene que
+   razonar la ventana a mano. Devuelve null cuando no hay nada que decidir. */
+function autoStatus(p, year, today){
+  const c = caseData();
+  if(p.id==="B1" || p.id==="B4"){
+    if(!c.marxStart) return {kind:"check", msg:"Falta la fecha de inicio del plan en Datos del caso (MARx)."};
+    if(c.firstMA==="no") return {kind:"blocked", msg:"No fue su primer plan Advantage, así que el período de prueba no aplica."};
+    if(c.firstMA!=="si") return {kind:"check", msg:"Confirma en MARx si fue su primer plan Advantage."};
+    const m = monthsBetween(c.marxStart, today);
+    if(m < 0) return {kind:"check", msg:"La fecha del plan es futura — revisarla en MARx."};
+    if(m >= 12) return {kind:"blocked", msg:`El período de prueba ya cerró: el plan empezó hace ${m} meses (límite 12).`};
+    return {kind:"ok", msg:`Dentro de los 12 meses del período de prueba (empezó hace ${m} ${m===1?"mes":"meses"}).`};
+  }
+  if(p.id==="A4"){
+    if(c.oepUsed) return {kind:"blocked", msg:"Ya usó su único cambio de MA OEP este año."};
+    if(c.maNow==="no") return {kind:"blocked", msg:"No está en un plan MA ahora mismo (el MA OEP es solo para quien ya está en MA)."};
+  }
+  if(p.id==="B22" && c.starUsed) return {kind:"blocked", msg:"Ya usó el SEP 5 estrellas este año de contrato."};
+  const wf = windowFor(p, year, today);
+  if(wf){
+    if(wf.start && today < wf.start) return {kind:"check", msg:`Esta ventana empieza el ${fmt(wf.start)}.`};
+    if(wf.end && today > wf.end) return {kind:"blocked", msg:`Ventana cerrada el ${fmt(wf.end)}.`};
+    if(wf.end) return {kind:"ok", msg:`Ventana abierta hasta ${fmt(wf.end)}.`};
+    if(wf.start) return {kind:"ok", msg:`Ventana abierta desde ${fmt(wf.start)}.`};
+    return {kind:"check", msg:"Revisar la ventana con la información del caso."};
+  }
+  if(p.dateRule) return {kind:"check", msg:`Falta la fecha (${p.dateRule.label}).`};
+  return null;
 }
 function resultCard(p, year, today){
   const applies = p.applies.includes(year);
   const cls = "result" + (p.cms ? " cms" : "") + (p.notfound ? " notfound" : "");
   const codeTxt = p.code + (p.reason ? " + " + p.reason : "");
-  let windowLine = p.window;
-  if(p.fixed){
-    const w = fixedWindow(p.fixed, year);
-    windowLine = `Ventana para ${year}: ${fmt(w.start)} – ${fmt(w.end)}. ${p.window}`;
-  } else if(p.dateRule){
-    const q = QUESTIONS.find(x=>x.p && x.p.includes(p.id) && x.date);
-    const d = q ? questionDate(q.id) : null;
-    if(d){
-      const end = addMonthsEnd(d.getFullYear(), d.getMonth(), p.dateRule.months);
-      windowLine = `Ventana estimada con la fecha que pusiste (${fmt(d)}): hasta el ${fmt(end)}. ${p.window}`;
-    } else {
-      windowLine = `Pon la fecha (${p.dateRule.label}) para calcular la ventana. ${p.window}`;
-    }
-  }
+  const wf = windowFor(p, year, today);
+  const windowLine = wf ? wf.text : (p.dateRule ? `Pon la fecha (${p.dateRule.label}) para calcular la ventana. ${p.window}` : p.window);
+  const st = autoStatus(p, year, today);
+  const stHtml = st ? `<div class="${st.kind==="blocked"?"warn bad":st.kind==="check"?"warn":"banner ok"}"><strong>${st.kind==="blocked"?"No aplica":st.kind==="check"?"Falta verificar":"Aplica"}:</strong> ${st.msg}</div>` : "";
   const eff = firstOfNextMonth(today);
   const warn = [];
   if(!applies) warn.push(`<div class="warn bad"><strong>No aplica en ${year}.</strong> Este período aplica en: ${p.applies.length ? p.applies.join(" y ") : "ningún año (sin verificar)"}.</div>`);
@@ -680,6 +814,7 @@ function resultCard(p, year, today){
     <h4>${p.es}</h4>
     <div class="en">${p.en}</div>
     <p><span class="tag">${p.cat==="normal"?"Período normal":"SEP"}</span>${p.applies.map(y=>`<span class="tag y${y}">${y}</span>`).join("")}</p>
+    ${stHtml}
     <p><strong>Ventana:</strong> ${windowLine}</p>
     <p><strong>Fecha efectiva:</strong> ${p.effective} ${applies && today ? `(si se envía hoy: ${fmt(eff)})` : ""}</p>
     ${p.note ? `<p><strong>Nota:</strong> ${p.note}</p>` : ""}
@@ -688,9 +823,26 @@ function resultCard(p, year, today){
     ${warn.join("")}
   </div>`;
 }
+/* Ventana en vivo debajo de cada pregunta marcada que usa fechas */
+function updateQWins(){
+  const year = +$("#planYear").value;
+  const today = parseDate(todayInput.value);
+  document.querySelectorAll("input[type=checkbox][data-q]:checked, input[type=checkbox][data-quick]:checked").forEach(cb=>{
+    const qid = cb.dataset.q || cb.dataset.quick;
+    const q = QUESTIONS.find(x=>x.id===qid);
+    if(!q) return;
+    const p = (q.p||[]).map(byId).find(pp=>pp && (pp.dateRule || pp.id==="B10" || pp.id==="B25" || pp.id==="B15"));
+    document.querySelectorAll(`#wrap-${qid} .qwin, #wrap-quick-${qid} .qwin`).forEach(w=>{
+      if(!p){ w.textContent = ""; return; }
+      const wf = windowFor(p, year, today);
+      w.textContent = wf && wf.end ? `Ventana hasta: ${fmt(wf.end)}` : (wf ? "Ventana: ver detalle en resultados." : "Falta la fecha para calcular la ventana.");
+    });
+  });
+}
 function render(){
   renderBanner();
   updateSpapNote();
+  updateQWins();
   const year = +$("#planYear").value;
   const today = parseDate(todayInput.value);
   const ids = matchedIds();
@@ -729,14 +881,20 @@ function renderRefs(){
 $("#planYear").addEventListener("change", render);
 $("#state").addEventListener("change", render);
 todayInput.addEventListener("change", render);
+["nMarxStart","nEntA","nEntB"].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener("change", render); });
+document.querySelectorAll('input[name="nFirstMA"],input[name="nMaNow"]').forEach(el=>el.addEventListener("change", render));
+["nOepUsed","nStarUsed"].forEach(id=>{ const el=document.getElementById(id); if(el) el.addEventListener("change", render); });
 $("#btnResults").addEventListener("click", ()=>{ render(); document.getElementById("results").scrollIntoView({behavior:"smooth"}); });
 $("#btnClear").addEventListener("click", ()=>{
   document.querySelectorAll("input[type=checkbox][data-q]").forEach(c=>{ c.checked=false; });
   document.querySelectorAll(".q").forEach(w=>w.classList.remove("on"));
-  document.querySelectorAll(".qdate").forEach(d=>d.style.display="none");
-  document.querySelectorAll("input[data-qdate]").forEach(i=>i.value="");
+  document.querySelectorAll(".qdates").forEach(d=>d.style.display="none");
+  document.querySelectorAll("input[data-qdate],input[data-qdate2]").forEach(i=>i.value="");
+  document.querySelectorAll("select[data-qsub]").forEach(s=>s.selectedIndex=0);
   document.querySelectorAll("input[type=checkbox][data-quick]").forEach(c=>{ c.checked=false; });
-  document.querySelectorAll(".qdate-quick").forEach(d=>d.style.display="none");
+  ["nMarxStart","nEntA","nEntB"].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=""; });
+  document.querySelectorAll('input[name="nFirstMA"],input[name="nMaNow"]').forEach(r=>{ r.checked=false; });
+  ["nOepUsed","nStarUsed"].forEach(id=>{ const el=document.getElementById(id); if(el) el.checked=false; });
   render();
 });
 /* ---- Pestañas, "Ver todas", buscador y botón fijo (Fases 1 y 2) ---- */
@@ -804,23 +962,6 @@ function computeNeedsRecs(){
   const travel = $("#nTravel").checked;
   const carrier = nVal("nCarrier") || $("#nCarrier").value;
 
-  /* Fecha de inicio del último plan en MARx + si es su primer MA:
-     el período de prueba de 12 meses (SEP65, B1, y Medigap, B4) solo
-     aplica si es el primer plan Advantage y sigue dentro de los 12 meses. */
-  const marxStart = parseDate(nVal("nMarxStart"));
-  const firstMA = radioVal("nFirstMA");
-  const todayN = parseDate($("#today").value);
-  if(marxStart && todayN){
-    const months = (todayN.getFullYear()-marxStart.getFullYear())*12 + (todayN.getMonth()-marxStart.getMonth()) - (todayN.getDate() < marxStart.getDate() ? 1 : 0);
-    if(months >= 0 && months < 12 && firstMA==="si"){
-      strong.push({tag:"Período de prueba", title:"Revisar el período de prueba (12 meses)", text:`Su primer plan Advantage empezó el ${fmt(marxStart)} — hace ${months} ${months===1?"mes":"meses"}, todavía dentro de los 12 meses. Verificar en MARx que fue su primer MA en el IEP de los 65: puede aplicar el SEP65 (pregunta B1 en Buscar SEP) o el período de prueba de Medigap (B4). Una sola elección para salir del primer MA.`});
-    } else if(months >= 0 && months < 12 && firstMA!=="no"){
-      support.push({tag:"MARx", title:"Verificar si es su primer plan Advantage", text:`Su último plan empezó el ${fmt(marxStart)} — hace ${months} ${months===1?"mes":"meses"}. Si MARx confirma que es su primer plan Advantage, revisar el período de prueba de 12 meses (SEP65, B1, o Medigap, B4). Si ya tuvo otro MA antes, el período de prueba no aplica.`});
-    } else if(months >= 12 && firstMA==="si"){
-      support.push({tag:"MARx", title:"El período de prueba de 12 meses ya pasó", text:`Su primer plan Advantage empezó el ${fmt(marxStart)} — hace ${months} meses. El período de prueba (SEP65 y Medigap) ya cerró; verificar en MARx si hay otro SEP vigente.`});
-    }
-  }
-
   const strong = [], support = [];
   if(medicaid==="si" || lis==="si"){
     strong.push({tag:"D-SNP", title:"Considerar un D-SNP", text:"El cliente tiene Medicaid y/o Extra Help. Verificar el estatus dual en MARx y buscar el D-SNP disponible en su condado en Sunfire — puede tener beneficios más ricos y costos más bajos. Confirmar que el plan esté alineado con su Medicaid."});
@@ -884,7 +1025,6 @@ function needsSummary(){
   lines.push("");
   lines.push("PLAN ACTUAL:");
   lines.push(`Aseguradora: ${carrier||"—"} · Tipo: ${ptype||"—"} · Prima: $${nVal("nPremium")||"—"}/mes · MOOP: $${nVal("nMoop")||"—"}`);
-  lines.push(`Inicio último plan (MARx): ${nVal("nMarxStart")?fmt(parseDate(nVal("nMarxStart"))):"—"} · Primer plan MA: ${radioLabel("nFirstMA")}`);
   lines.push(`Le molesta / le falta: ${pains.length?pains.join(", "):"Nada marcado"}${pains.includes("Otro")&&painOther?" — otro: "+painOther:""}`);
   lines.push("");
   lines.push(`COMPARADOR: ${done} de ${total} puntos verificados (Sunfire + Summary of Benefits).`);
