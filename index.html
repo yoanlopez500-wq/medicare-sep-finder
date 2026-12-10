@@ -85,6 +85,7 @@ details.carrier-details summary{cursor:pointer;font-weight:700;font-size:15px;pa
 <header>
 <h1>Buscador de SEPs — Medicare Advantage</h1>
 <p>Responde las preguntas del cliente, marca lo que verifiques en MARx o Sunfire, y la herramienta te dice qué períodos de inscripción puedes usar, con sus códigos. Años de plan 2026 y 2027. Usa las pestañas de arriba para pasar al análisis de necesidades o a las referencias (cambios, políticas por aseguradora y tasas de confirmación).</p>
+<div class="banner info">🔒 Privacidad: esta herramienta <strong>no pide ni guarda ningún dato personal del cliente</strong> — ni nombre, fecha de nacimiento, dirección, teléfono, correo ni número de Medicare. Solo información general del plan y sus necesidades. Todo lo que escribes queda en tu navegador y nada se envía a ningún servidor. Al terminar, usa «Limpiar análisis» o «Limpiar todo».</div>
 </header>
 
 <div class="tabbar">
@@ -252,6 +253,23 @@ details.carrier-details summary{cursor:pointer;font-weight:700;font-size:15px;pa
 </div>
 <p class="hint">La prima y el MOOP se copian del Summary of Benefits o de Sunfire — no de memoria.</p>
 
+<div class="qgroup">Historial en MARx — fecha del último plan</div>
+<div class="row">
+<div>
+<label class="fl" for="nMarxStart">Fecha de inicio de su último plan en MARx</label>
+<input type="date" id="nMarxStart">
+</div>
+<div>
+<label class="fl">¿Es su primer plan Medicare Advantage?</label>
+<div class="radio-row">
+<label><input type="radio" name="nFirstMA" value="si"> Sí</label>
+<label><input type="radio" name="nFirstMA" value="no"> No</label>
+<label><input type="radio" name="nFirstMA" value="nose"> No sé</label>
+</div>
+</div>
+</div>
+<p class="hint">La fecha efectiva del plan actual o último plan según MARx. Sirve para revisar el período de prueba de 12 meses (SEP65 y Medigap): si es su primer plan Advantage y empezó hace menos de 12 meses, puede tener una elección más. Verificar siempre en MARx.</p>
+
 <div class="qgroup">¿Qué le molesta o qué le falta en su plan actual?</div>
 <div id="painList">
 <label class="q"><input type="checkbox" data-pain="Red de médicos"><span><span class="qt">Red de médicos</span><span class="qh">Su médico no está en la red o salió de ella.</span></span></label>
@@ -323,7 +341,7 @@ details.carrier-details summary{cursor:pointer;font-weight:700;font-size:15px;pa
 
 <footer>
 <p><strong>Aviso importante:</strong> esta herramienta es una guía para el agente, no sustituye las reglas de CMS ni la verificación en MARx, Sunfire o el PCUG vigente. Los códigos marcados como "código no encontrado" o "sin verificar" <strong>no deben usarse</strong> hasta confirmarlos en Sunfire o en la Tabla 3-8 del PCUG. Antes de enviar una inscripción, verifica el código en Sunfire. Los SEPs que requieren determinación de CMS se tramitan por 1-800-MEDICARE; el agente no los determina.</p>
-<p>Datos investigados y verificados el 8 de diciembre de 2026. Fuentes principales: CMS, "Medicare Advantage and Part D Enrollment and Disenrollment Guidance" año de contrato 2026 (actualizada 1 ago 2025) y 2027 (actualizada 25 ago 2026, corrección 21 sep 2026); memo CMS 27 abr 2021 (SEP Reason Codes); memo técnico CMS 22 jul 2021; regla final CY2025 (CMS-4205-F); regla final CY2027 (6 abr 2026); regla final PFS CY2027 (9 nov 2026). Tasas de confirmación por aseguradora y por SEP: datos internos de Mejora Seguros, mayo 2026 (2,107 envíos, 1,482 confirmados).</p>
+<p>Datos investigados y verificados el 8 de diciembre de 2026; preguntas de historial en MARx añadidas el 10 de diciembre de 2026. Fuentes principales: CMS, "Medicare Advantage and Part D Enrollment and Disenrollment Guidance" año de contrato 2026 (actualizada 1 ago 2025) y 2027 (actualizada 25 ago 2026, corrección 21 sep 2026); memo CMS 27 abr 2021 (SEP Reason Codes); memo técnico CMS 22 jul 2021; regla final CY2025 (CMS-4205-F); regla final CY2027 (6 abr 2026); regla final PFS CY2027 (9 nov 2026). Tasas de confirmación por aseguradora y por SEP: datos internos de Mejora Seguros, mayo 2026 (2,107 envíos, 1,482 confirmados).</p>
 <p><a href="https://www.cms.gov/files/document/cy-2026-cd-enrollment-and-disenrollment-guidance.pdf">Guía CMS CY2026 (PDF)</a> · <a href="https://www.cms.gov/files/document/cy-2027-c-d-enrollment-disenrollment-guidance.pdf">Guía CMS CY2027 (PDF)</a> · <a href="https://www.cms.gov/files/document/marxspecialelectionperiodsepreasoncode.pdf">Memo CMS SEP Reason Codes (PDF)</a></p>
 </footer>
 </div>
@@ -786,6 +804,23 @@ function computeNeedsRecs(){
   const travel = $("#nTravel").checked;
   const carrier = nVal("nCarrier") || $("#nCarrier").value;
 
+  /* Fecha de inicio del último plan en MARx + si es su primer MA:
+     el período de prueba de 12 meses (SEP65, B1, y Medigap, B4) solo
+     aplica si es el primer plan Advantage y sigue dentro de los 12 meses. */
+  const marxStart = parseDate(nVal("nMarxStart"));
+  const firstMA = radioVal("nFirstMA");
+  const todayN = parseDate($("#today").value);
+  if(marxStart && todayN){
+    const months = (todayN.getFullYear()-marxStart.getFullYear())*12 + (todayN.getMonth()-marxStart.getMonth()) - (todayN.getDate() < marxStart.getDate() ? 1 : 0);
+    if(months >= 0 && months < 12 && firstMA==="si"){
+      strong.push({tag:"Período de prueba", title:"Revisar el período de prueba (12 meses)", text:`Su primer plan Advantage empezó el ${fmt(marxStart)} — hace ${months} ${months===1?"mes":"meses"}, todavía dentro de los 12 meses. Verificar en MARx que fue su primer MA en el IEP de los 65: puede aplicar el SEP65 (pregunta B1 en Buscar SEP) o el período de prueba de Medigap (B4). Una sola elección para salir del primer MA.`});
+    } else if(months >= 0 && months < 12 && firstMA!=="no"){
+      support.push({tag:"MARx", title:"Verificar si es su primer plan Advantage", text:`Su último plan empezó el ${fmt(marxStart)} — hace ${months} ${months===1?"mes":"meses"}. Si MARx confirma que es su primer plan Advantage, revisar el período de prueba de 12 meses (SEP65, B1, o Medigap, B4). Si ya tuvo otro MA antes, el período de prueba no aplica.`});
+    } else if(months >= 12 && firstMA==="si"){
+      support.push({tag:"MARx", title:"El período de prueba de 12 meses ya pasó", text:`Su primer plan Advantage empezó el ${fmt(marxStart)} — hace ${months} meses. El período de prueba (SEP65 y Medigap) ya cerró; verificar en MARx si hay otro SEP vigente.`});
+    }
+  }
+
   const strong = [], support = [];
   if(medicaid==="si" || lis==="si"){
     strong.push({tag:"D-SNP", title:"Considerar un D-SNP", text:"El cliente tiene Medicaid y/o Extra Help. Verificar el estatus dual en MARx y buscar el D-SNP disponible en su condado en Sunfire — puede tener beneficios más ricos y costos más bajos. Confirmar que el plan esté alineado con su Medicaid."});
@@ -849,6 +884,7 @@ function needsSummary(){
   lines.push("");
   lines.push("PLAN ACTUAL:");
   lines.push(`Aseguradora: ${carrier||"—"} · Tipo: ${ptype||"—"} · Prima: $${nVal("nPremium")||"—"}/mes · MOOP: $${nVal("nMoop")||"—"}`);
+  lines.push(`Inicio último plan (MARx): ${nVal("nMarxStart")?fmt(parseDate(nVal("nMarxStart"))):"—"} · Primer plan MA: ${radioLabel("nFirstMA")}`);
   lines.push(`Le molesta / le falta: ${pains.length?pains.join(", "):"Nada marcado"}${pains.includes("Otro")&&painOther?" — otro: "+painOther:""}`);
   lines.push("");
   lines.push(`COMPARADOR: ${done} de ${total} puntos verificados (Sunfire + Summary of Benefits).`);
@@ -876,7 +912,7 @@ $("#btnCopyNeeds").addEventListener("click", ()=>{
   navigator.clipboard.writeText(needsSummary()).then(()=>{ bc.textContent="Copiado ✓"; setTimeout(()=>bc.textContent="Copiar resumen",2000); });
 });
 $("#btnClearNeeds").addEventListener("click", ()=>{
-  needsBox.querySelectorAll("input[type=text],input[type=number]").forEach(i=>i.value="");
+  needsBox.querySelectorAll("input[type=text],input[type=number],input[type=date]").forEach(i=>i.value="");
   needsBox.querySelectorAll("select").forEach(s=>s.selectedIndex=0);
   needsBox.querySelectorAll("input[type=checkbox],input[type=radio]").forEach(c=>c.checked=false);
   const ml = $("#medList"); ml.innerHTML=""; ml.appendChild(medRow());
